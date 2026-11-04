@@ -1,0 +1,97 @@
+{
+  "backend": "databricks",
+  "scenario": "environment",
+  "steps": [
+    {
+      "columns": [
+        "current_version()"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "current_version()": {
+            "dbr_version": "19.12.x-aarch64-photon-scala2.13",
+            "dbsql_version": null,
+            "r_build_hash": "f68231ccc277e43bdfbf53a18a45a6e870e34e83",
+            "u_build_hash": "12bae495f6b1d5603eb2e12e807d1b82b4a74194-dirty"
+          }
+        }
+      ],
+      "sql": "SELECT current_version()",
+      "step": "current_version"
+    },
+    {
+      "columns": [
+        "version()"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "version()": "4.2.0 0000000000000000000000000000000000000000"
+        }
+      ],
+      "sql": "SELECT version()",
+      "step": "spark_version"
+    },
+    {
+      "columns": [
+        "current_catalog()",
+        "current_schema()"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "current_catalog()": "workspace",
+          "current_schema()": "delta_world_capture"
+        }
+      ],
+      "sql": "SELECT current_catalog(), current_schema()",
+      "step": "current_namespace"
+    },
+    {
+      "columns": [
+        "key",
+        "value"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "key": "spark.sql.ansi.enabled",
+          "value": "true"
+        }
+      ],
+      "sql": "SET spark.sql.ansi.enabled",
+      "step": "ansi"
+    },
+    {
+      "columns": [
+        "key",
+        "value"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "key": "spark.sql.session.timeZone",
+          "value": "Etc/UTC"
+        }
+      ],
+      "sql": "SET spark.sql.session.timeZone",
+      "step": "time_zone"
+    },
+    {
+      "columns": [
+        "key",
+        "value"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "key": "spark.sql.shuffle.partitions",
+          "value": "4"
+        }
+      ],
+      "sql": "SET spark.sql.shuffle.partitions = 4",
+      "step": "set_shuffle_partitions"
+    }
+  ]
+}

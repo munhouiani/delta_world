@@ -1,0 +1,354 @@
+{
+  "backend": "databricks",
+  "scenario": "b_merge",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.customers (id INT, city STRING, tier STRING) USING DELTA",
+      "step": "create_target"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 4,
+          "num_inserted_rows": 4
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.customers VALUES (1, 'oslo', 'gold'), (2, 'lima', 'silver'), (3, 'pune', 'bronze'), (4, NULL, 'silver')",
+      "step": "seed_target"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.updates (id INT, city STRING, tier STRING) USING DELTA",
+      "step": "create_source"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 4,
+          "num_inserted_rows": 4
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.updates VALUES (2, 'lima', 'gold'), (2, 'lima', 'platinum'), (5, 'kyiv', 'bronze'), (NULL, 'rome', 'gold')",
+      "step": "seed_source"
+    },
+    {
+      "error": {
+        "condition": "DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE",
+        "message": "[DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE] Cannot perform Merge as multiple source rows matched and attempted to modify the same",
+        "sqlstate": "21506"
+      },
+      "ok": false,
+      "sql": "MERGE INTO workspace.delta_world_capture.customers t USING workspace.delta_world_capture.updates s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *",
+      "step": "merge_duplicate_source_keys"
+    },
+    {
+      "columns": [
+        "num_affected_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1
+        }
+      ],
+      "sql": "DELETE FROM workspace.delta_world_capture.updates WHERE tier = 'platinum'",
+      "step": "dedupe_source"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_updated_rows",
+        "num_deleted_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 4,
+          "num_deleted_rows": 1,
+          "num_inserted_rows": 2,
+          "num_updated_rows": 1
+        }
+      ],
+      "sql": "MERGE INTO workspace.delta_world_capture.customers t USING workspace.delta_world_capture.updates s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED BY SOURCE AND t.tier = 'bronze' THEN DELETE",
+      "step": "merge_full"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_updated_rows",
+        "num_deleted_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_deleted_rows": 0,
+          "num_inserted_rows": 1,
+          "num_updated_rows": 0
+        }
+      ],
+      "sql": "MERGE INTO workspace.delta_world_capture.customers t USING (SELECT 4 AS id, CAST(NULL AS STRING) AS city, 'gold' AS tier) s ON t.city = s.city WHEN MATCHED THEN UPDATE SET tier = s.tier WHEN NOT MATCHED THEN INSERT *",
+      "step": "merge_null_in_condition"
+    },
+    {
+      "columns": [
+        "id",
+        "n"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "id": null,
+          "n": 1
+        },
+        {
+          "id": 1,
+          "n": 1
+        },
+        {
+          "id": 2,
+          "n": 1
+        },
+        {
+          "id": 4,
+          "n": 2
+        },
+        {
+          "id": 5,
+          "n": 1
+        }
+      ],
+      "sql": "SELECT id, count(*) AS n FROM workspace.delta_world_capture.customers GROUP BY id ORDER BY id",
+      "step": "count_by_id"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "MERGE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "materializeSourceTimeMs": "<MS>",
+            "numOutputRows": "1",
+            "numSourceRows": "0",
+            "numTargetBytesAdded": "1205",
+            "numTargetBytesRemoved": "0",
+            "numTargetChangeFilesAdded": "0",
+            "numTargetDeletionVectorsAdded": "0",
+            "numTargetDeletionVectorsRemoved": "0",
+            "numTargetDeletionVectorsUpdated": "0",
+            "numTargetFilesAdded": "1",
+            "numTargetFilesRemoved": "0",
+            "numTargetRowsCopied": "0",
+            "numTargetRowsDeleted": "0",
+            "numTargetRowsInserted": "1",
+            "numTargetRowsMatchedDeleted": "0",
+            "numTargetRowsMatchedUpdated": "0",
+            "numTargetRowsNotMatchedBySourceDeleted": "0",
+            "numTargetRowsNotMatchedBySourceUpdated": "0",
+            "numTargetRowsUpdated": "0",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "matchedPredicates": "[{\"actionType\":\"update\"}]",
+            "notMatchedBySourcePredicates": "[]",
+            "notMatchedPredicates": "[{\"actionType\":\"insert\"}]",
+            "predicate": "[\"(city#<ID> = city#<ID>)\"]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "2173",
+            "minFileSize": "2173",
+            "numAddedBytes": "2173",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "1",
+            "numRemovedBytes": "3328",
+            "numRemovedFiles": "2",
+            "p25FileSize": "2173",
+            "p50FileSize": "2173",
+            "p75FileSize": "2173"
+          },
+          "operationParameters": {
+            "auto": "true",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "MERGE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "materializeSourceTimeMs": "<MS>",
+            "numOutputRows": "3",
+            "numSourceRows": "3",
+            "numTargetBytesAdded": "2034",
+            "numTargetBytesRemoved": "0",
+            "numTargetChangeFilesAdded": "0",
+            "numTargetDeletionVectorsAdded": "1",
+            "numTargetDeletionVectorsRemoved": "0",
+            "numTargetDeletionVectorsUpdated": "0",
+            "numTargetFilesAdded": "1",
+            "numTargetFilesRemoved": "0",
+            "numTargetRowsCopied": "0",
+            "numTargetRowsDeleted": "1",
+            "numTargetRowsInserted": "2",
+            "numTargetRowsMatchedDeleted": "0",
+            "numTargetRowsMatchedUpdated": "1",
+            "numTargetRowsNotMatchedBySourceDeleted": "1",
+            "numTargetRowsNotMatchedBySourceUpdated": "0",
+            "numTargetRowsUpdated": "1",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "matchedPredicates": "[{\"actionType\":\"update\"}]",
+            "notMatchedBySourcePredicates": "[{\"predicate\":\"(tier#<ID> = bronze)\",\"actionType\":\"delete\"}]",
+            "notMatchedPredicates": "[{\"actionType\":\"insert\"}]",
+            "predicate": "[\"(id#<ID> = id#<ID>)\"]",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1294",
+            "numOutputRows": "4"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusterByAuto": "true",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_capture.customers",
+      "step": "history"
+    }
+  ]
+}

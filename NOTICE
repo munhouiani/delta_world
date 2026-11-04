@@ -1,0 +1,18 @@
+Delta-World
+Copyright 2026 Mun Hou Wong
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The ECHO loss in src/delta_world/rl/echo.py is an independent implementation of the method in
+"ECHO: Terminal Agents Learn World Models for Free" (Shrivastava et al., 2026,
+https://arxiv.org/abs/2605.24517), following the behavior of its reference code at
+https://github.com/microsoft/echo-rl (MIT License). tests/container/test_echo_loss.py re-implements
+its formula to check this one.
+
+The frozen captures in tests/fidelity/golden/ are outputs recorded from a Databricks Free Edition
+workspace, scrubbed of identifying values. Databricks, Delta Lake, Apache Spark and NVIDIA are
+trademarks of their respective owners. This project is not affiliated with or endorsed by them.
+
+Weights produced by this pipeline derive from NVIDIA Nemotron 3 Nano 4B and are governed by the
+NVIDIA Nemotron Open Model License, not by this repository's license:
+https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/

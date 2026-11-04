@@ -1,0 +1,207 @@
+# Every setting a run depends on. These values produced the project's weights.
+#
+# Secrets are never here: `modal.secrets` holds only the names of the Modal secrets that carry them.
+# Two things stay in code on purpose, because they define the benchmark: the task generators, and
+# the Spark settings that shape what the agent observes. Changing a generator invalidates the
+# frozen splits (`tasks/splits.json`), and evaluation refuses to start.
+#
+# Override any value for one run:
+#     uv run python scripts/run.py train --set rl.steps=2
+
+model:
+  base: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+  renderer: delta_world.rl.renderer.SqlSafeNemotron3Renderer
+  tool_call_parser: qwen3_coder
+  dtype: bfloat16
+  max_sequence_tokens: 8192
+
+# Shared by training and evaluation, so a model is scored the way it was trained.
+sampling:
+  temperature: 0.6
+  # 1.0 turns the nucleus off. vLLM and Megatron disagree on which tokens are inside a nucleus, and
+  # below 1.0 the sampler and the trainer drift apart.
+  top_p: 1.0
+  max_new_tokens: 1024
+  turn_limit: 16
+
+simulator:
+  port: 15002
+  root: .sim
+  driver_memory: 4g
+  render_max_tokens: 800
+  statement_timeout_s: 60.0
+  sandbox:
+    memory_mb: 2048
+    cpu_s: 600
+    open_files: 256
+    file_mb: 64
+    startup_s: 60.0
+
+# The simulator's container during training. It is CPU-bound, and an episode must stay on the
+# simulator holding its tables, so it scales inside one container: several JVMs, one Python process.
+episode_service:
+  app: delta-world-episodes
+  cpu: 32
+  simulators: 4
+  memory_base_mb: 8192
+  memory_per_simulator_mb: 6144
+  port: 8000
+  step_budget_s: 120.0
+  max_concurrent_requests: 512
+  scaledown_s: 600
+  timeout_s: 86400
+  startup_timeout_s: 900
+  health_timeout_s: 600
+
+# Step 1 of the pipeline: Claude plays the agent and writes the demonstrations.
+teacher:
+  model: claude-haiku-5-5
+  effort: medium
+  max_tokens: 16000
+  workers: 4
+  # Episodes per family, from the start of the `sft` seed range.
+  episodes_per_family: {A: 200, B: 110, C: 188, D: 110, E: 110}
+  price_per_mtok_input: 0.10
+  price_per_mtok_output: 0.50
+  cpu: 8
+  memory_mb: 16384
+  timeout_s: 21600
+
+# Steps 2 and 3: the fine-tuning dataset, and S0, the policy every arm starts from.
+sft:
+  run: sft-d25
+  dataset_dir: sft/d25
+  traces_file: sft/traces.jsonl
+  per_family: 25
+  val_per_family: 5
+  dataset_seed: 0
+  nemo_config: examples/configs/sft_openmathinstruct2_megatron.yaml
+  gpu: H100
+  gpus: 2
+  batch_size: 8
+  micro_batch_size: 1
+  learning_rate: 5.0e-6
+  min_learning_rate: 5.0e-7
+  warmup_init_learning_rate: 5.0e-7
+  warmup_steps: 1
+  max_epochs: 1
+  max_steps: 1000
+  val_period: 10
+  save_period: 20
+  timeout_s: 21600
+
+# Step 4: GRPO and ECHO from S0. The learning rate (5e-6, 13 warm-up steps), gradient clipping (1.0)
+# and ratio clipping (0.2) come from `nemo_config`.
+rl:
+  nemo_config: examples/configs/recipes/llm/grpo-nano-v2-12b-1n8g-megatron.yaml
+  arms:
+    grpo: {ce_weight: 0.0}
+    echo-005: {ce_weight: 0.005}
+    echo-020: {ce_weight: 0.02}
+  gpu: H200
+  gpus: 1
+  steps: 90
+  seed: 42  # draws the training instances, and seeds the trainer
+  prompts_per_step: 8
+  rollouts_per_prompt: 8
+  micro_batch_size: 1
+  max_concurrent_sequences: 64
+  reference_kl_penalty: 0.0
+  token_level_loss: false
+  # vLLM's CUDA graphs corrupt Nemotron-H's Mamba state, and generation turns to garbage the trainer
+  # scores as impossible. Prefix caching's Mamba support is experimental. Leave both off.
+  vllm_enforce_eager: true
+  vllm_prefix_caching: false
+  save_period: 10
+  checkpoint_deadline: "00:23:30:00"
+  val_period: 25
+  val_samples: 20
+  concurrent_episode_steps: 32
+  timeout_s: 86400
+  convert_gpu: L40S
+  convert_timeout_s: 3600
+
+# Step 5: a vLLM server for the model, and one CPU container per split, each with its own simulator.
+evaluation:
+  splits: [dev, test-ood-hard]
+  per_family: 24
+  samples: 4
+  concurrency: 10
+  output_dir: data/eval
+  cpu: 8
+  memory_mb: 16384
+  timeout_s: 14400
+
+# The model server evaluation talks to.
+vllm:
+  version: 0.32.0
+  app: delta-world-vllm
+  gpu: L40S
+  port: 8000
+  max_model_len: 32768
+  ssm_cache_dtype: float32
+  max_concurrent_requests: 64
+  scaledown_s: 600
+  timeout_s: 21600
+  startup_timeout_s: 1200
+  health_timeout_s: 600
+
+# Held-out observation CE: each model scores the observations of the others' dev rollouts.
+observation_ce:
+  gpu: L40S
+  output_dir: data/eval/observation-ce
+  timeout_s: 3600
+
+# Step 6: a GGUF copy of the BF16 weights, for llama.cpp.
+gguf:
+  llama_cpp_commit: 8642541b255bfb5dc39cd351a178be09013a55d6
+  file_stem: nemotron3-nano-4b
+  cpu: 8
+  memory_mb: 32768
+  timeout_s: 7200
+
+# Optional, and not part of `all`: to publish your own runs, set `namespace` to your Hugging Face
+# user or organization.
+huggingface:
+  namespace: null
+  private: true  # new repositories start private
+  hub_version: 2.4.0
+  dataset_repo: delta-world-sft
+  dataset_license: null
+  model_license: other
+  model_license_name: nvidia-nemotron-open-model-license
+  model_license_link: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/
+  # Hub repository -> the run on the runs volume that produced it.
+  models:
+    delta-world-nemotron-s0: sft-d25
+    delta-world-nemotron-grpo: grpo
+    delta-world-nemotron-echo-005: echo-005
+    delta-world-nemotron-echo-020: echo-020
+  timeout_s: 14400
+
+modal:
+  python: "3.12"
+  nemo_rl_image: nvcr.io/nvidia/nemo-rl:v0.7.0
+  java_home: /usr/lib/jvm/java-17-openjdk-amd64
+  download_dir: data/models  # where `download` puts each run
+  volumes:
+    runs: delta-world-runs
+    hf_cache: delta-world-hf-cache
+  # Names of Modal secrets. README, "Secrets", lists what each must contain.
+  secrets:
+    service: delta-world-episodes  # DW_SERVICE_TOKEN
+    wandb: wandb  # WANDB_API_KEY
+    anthropic: anthropic  # ANTHROPIC_API_KEY
+    huggingface: huggingface  # HF_TOKEN
+
+tracking:
+  enabled: true
+  entity: null  # your W&B entity; null uses the API key's default
+  project: delta-world
+
+# Asserted when a simulator starts: a different stack could change what the agent observes.
+pins:
+  python: "3.12"
+  java: "17"
+  spark: 4.2.0
+  delta: 4.4.1

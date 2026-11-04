@@ -1,0 +1,57 @@
+{
+ "text": "col_name | data_type\nOwner | <USER>\nLocation | <PATH>\nWorkspace | <WS>",
+ "spans": [
+  [
+   0,
+   21,
+   "env_trivial"
+  ],
+  [
+   21,
+   26,
+   "env_predictable"
+  ],
+  [
+   26,
+   29,
+   "env_trivial"
+  ],
+  [
+   29,
+   35,
+   "env_unpredictable"
+  ],
+  [
+   35,
+   36,
+   "env_trivial"
+  ],
+  [
+   36,
+   44,
+   "env_predictable"
+  ],
+  [
+   44,
+   47,
+   "env_trivial"
+  ],
+  [
+   47,
+   53,
+   "env_unpredictable"
+  ],
+  [
+   53,
+   66,
+   "env_trivial"
+  ],
+  [
+   66,
+   70,
+   "env_unpredictable"
+  ]
+ ],
+ "obs_type": "other",
+ "truncated_tokens": 0
+}

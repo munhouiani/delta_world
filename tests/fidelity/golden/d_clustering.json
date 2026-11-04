@@ -1,0 +1,1185 @@
+{
+  "backend": "databricks",
+  "scenario": "d_clustering",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.metrics (id INT, region STRING, reading DOUBLE) USING DELTA CLUSTER BY (region)",
+      "step": "create_clustered"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 250,
+          "num_inserted_rows": 250
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.metrics SELECT CAST(id AS INT), CASE CAST(id % 4 AS INT) WHEN 0 THEN 'north' WHEN 1 THEN 'south' WHEN 2 THEN 'east' ELSE 'west' END, CAST(id AS DOUBLE) * 1.5 FROM range(0, 250)",
+      "step": "seed_0"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 250,
+          "num_inserted_rows": 250
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.metrics SELECT CAST(id AS INT), CASE CAST(id % 4 AS INT) WHEN 0 THEN 'north' WHEN 1 THEN 'south' WHEN 2 THEN 'east' ELSE 'west' END, CAST(id AS DOUBLE) * 1.5 FROM range(250, 500)",
+      "step": "seed_1"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 250,
+          "num_inserted_rows": 250
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.metrics SELECT CAST(id AS INT), CASE CAST(id % 4 AS INT) WHEN 0 THEN 'north' WHEN 1 THEN 'south' WHEN 2 THEN 'east' ELSE 'west' END, CAST(id AS DOUBLE) * 1.5 FROM range(500, 750)",
+      "step": "seed_2"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 250,
+          "num_inserted_rows": 250
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.metrics SELECT CAST(id AS INT), CASE CAST(id % 4 AS INT) WHEN 0 THEN 'north' WHEN 1 THEN 'south' WHEN 2 THEN 'east' ELSE 'west' END, CAST(id AS DOUBLE) * 1.5 FROM range(750, 1000)",
+      "step": "seed_3"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": false,
+          "clusteringColumns": [
+            "region"
+          ],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.metrics",
+          "numFiles": 4,
+          "partitionColumns": [],
+          "properties": {
+            "databricks.delta.expressionStats.selectedColumns": "upper(region),lower(region)",
+            "delta.checkpointPolicy": "v2",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 7589,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.metrics",
+      "step": "detail"
+    },
+    {
+      "columns": [
+        "plan"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "plan": "== Physical Plan ==\nPhotonResultStage\n+- PhotonColumnarToRow\n   +- PhotonScan parquet workspace.delta_world_capture.metrics[id#<ID>,region#<ID>,reading#<ID>] DataFilters: [isnotnull(region#<ID>), (region#<ID> = north)], DictionaryFilters: [(region#<ID> = north)], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<PATH>, OptionalDataFilters: [], PartitionFilters: [], ReadSchema: struct<id:int,region:string,reading:double>, RequiredDataFilters: [isnotnull(region#<ID>), (region#<ID> = north)]\n\n\n== Photon Explanation ==\nThe query is fully supported by Photon.\n== Optimizer Statistics (table names per statistics state) ==\n  missing = \n  partial = \n  full    = metrics\n"
+        }
+      ],
+      "sql": "EXPLAIN SELECT * FROM workspace.delta_world_capture.metrics WHERE region = 'north'",
+      "step": "explain_filter"
+    },
+    {
+      "columns": [
+        "plan"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "plan": "== Physical Plan ==\nPhotonResultStage\n+- PhotonColumnarToRow\n   +- PhotonScan parquet workspace.delta_world_capture.metrics[id#<ID>,region#<ID>,reading#<ID>] DataFilters: [isnotnull(id#<ID>), (id#<ID> = 42)], DictionaryFilters: [(id#<ID> = 42)], Format: parquet, Location: PreparedDeltaFileIndex(1 paths)[<PATH>, OptionalDataFilters: [], PartitionFilters: [], ReadSchema: struct<id:int,region:string,reading:double>, RequiredDataFilters: [isnotnull(id#<ID>), (id#<ID> = 42)]\n\n\n== Photon Explanation ==\nThe query is fully supported by Photon.\n== Optimizer Statistics (table names per statistics state) ==\n  missing = \n  partial = \n  full    = metrics\n"
+        }
+      ],
+      "sql": "EXPLAIN SELECT * FROM workspace.delta_world_capture.metrics WHERE CAST(id AS STRING) = '42'",
+      "step": "explain_cast_predicate"
+    },
+    {
+      "columns": [
+        "path",
+        "metrics"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "metrics": {
+            "autoCompactParallelismStats": null,
+            "clusteringMetrics": {
+              "approxClusteringCoverage": null,
+              "approxClusteringQuality": null,
+              "approxClusteringQualityPerColumn": null,
+              "clusterThresholdStrategy": "log",
+              "clusteringStrategy": "sizeAware",
+              "compactionType": null,
+              "compressionRatioChosen": -1.0,
+              "compressionRatioFromPersistedEntry": false,
+              "compressionRatioFromSampling": -1.0,
+              "compressionRatioNumSamples": 0,
+              "compressionRatioSamplingTimeMs": "<MS>",
+              "compressionRatioSource": "n/a",
+              "compressionRatioStalenessReason": "n/a",
+              "compressionRatioTriggeredScaling": false,
+              "coordinatorEventMetrics": null,
+              "currentIteration": 1,
+              "isFull": false,
+              "isNewMetadataCreated": true,
+              "isPOTriggered": false,
+              "isPipelinedOptimizer": false,
+              "logicalSizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "logicalSizeOfFilesClassifiedToLeafNodesInBytes": 7589,
+              "maxFileSize": 67108864,
+              "maxIterations": 5,
+              "maxOptimizeBatchesInParallel": 2,
+              "minFileSize": 16777216,
+              "nodeMinNumFilesToCompact": 4,
+              "numAddedFilesWithSameMinMaxOnClusteringColumns": null,
+              "numClusteringTasksNotPlannedDueToPO": 0,
+              "numClusteringTasksPlanned": 0,
+              "numCompactionTasksPlanned": 0,
+              "numCompactionTasksPlannedUndoneDueToPO": 0,
+              "numDowncastDimensions": null,
+              "numFilesClassifiedToIntermediateNodes": 0,
+              "numFilesClassifiedToLeafNodes": 4,
+              "numFilesSkippedAfterExpansion": 0,
+              "numFilesSkippedByPredicates": 0,
+              "numFilesSkippedWithoutStats": 0,
+              "numGetFilesForNodeCalls": 1,
+              "numIdealFiles": 0,
+              "numIdealFilesWithTrimmedStringMaxValue": 0,
+              "numIntermediateNodesClustered": 0,
+              "numIntermediateNodesCompacted": 0,
+              "numIntermediateNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesClustered": 0,
+              "numLeafNodesCompacted": 0,
+              "numLeafNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesExpanded": 0,
+              "numNullValuesEncounteredForTransforms": 0,
+              "numOptimizeBatchesPlanned": 0,
+              "numSamplingJobs": 0,
+              "numSmallFilesSkippedAfterExpansion": 0,
+              "numThreadsForClassifier": null,
+              "pipelinedAssemblerMetrics": null,
+              "pipelinedOptimizerStatus": null,
+              "pipelinedPostFirstBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalPlanningTimeMs": "<MS>",
+              "predicates": null,
+              "sizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "sizeOfFilesClassifiedToLeafNodesInBytes": 7589,
+              "sizeOfTableInBytesBeforeLazyClustering": 7589,
+              "splitStrategy": "defaultSplitStrategy",
+              "timeMetrics": {
+                "classifierTimeMs": "<MS>",
+                "metadataCreationTimeMs": "<MS>",
+                "metadataLoadTimeMs": "<MS>",
+                "optimizerTimeMs": "<MS>",
+                "parentIndexBuildTimeMs": "<MS>",
+                "totalGetFilesForNodeCallsTimeMs": "<MS>",
+                "totalSamplingTimeMs": "<MS>"
+              },
+              "totalLogicalSizeOfDataToCompactInBytes": 0,
+              "totalLogicalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalLogicalSizeOfDataToRewriteInBytes": 0,
+              "totalLogicalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalLogicalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfDataToClusterInBytesNotPlannedDueToPO": 0,
+              "totalSizeOfDataToCompactInBytes": 0,
+              "totalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalSizeOfDataToRewriteInBytes": 0,
+              "totalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "withPredicates": false
+            },
+            "clusteringStats": null,
+            "deletionVectorStats": {
+              "numDeletionVectorRowsRemoved": 0,
+              "numDeletionVectorsRemoved": 0
+            },
+            "endTimeMs": "<MS>",
+            "fileAgeHistogram": null,
+            "filesAdded": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "filesRemoved": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "numBatches": 0,
+            "numBins": 0,
+            "numBytesSkippedToReduceWriteAmplification": 0,
+            "numFilesAdded": 0,
+            "numFilesRemoved": 0,
+            "numFilesSkippedToReduceWriteAmplification": 0,
+            "numFilesSortedWithinFiles": 0,
+            "numTableColumns": 3,
+            "numTableColumnsWithStats": 3,
+            "partitionsOptimized": 0,
+            "preserveInsertionOrder": false,
+            "recompressionCodec": null,
+            "skippedArchivedFiles": 0,
+            "startTimeMs": "<MS>",
+            "totalClusterParallelism": 8,
+            "totalConsideredFiles": 4,
+            "totalFilesSkipped": 0,
+            "totalScheduledTasks": 0,
+            "totalTaskExecutionTimeMs": "<MS>",
+            "zOrderStats": null
+          },
+          "path": ""
+        },
+        {
+          "metrics": {
+            "autoCompactParallelismStats": null,
+            "clusteringMetrics": {
+              "approxClusteringCoverage": null,
+              "approxClusteringQuality": null,
+              "approxClusteringQualityPerColumn": null,
+              "clusterThresholdStrategy": null,
+              "clusteringStrategy": null,
+              "compactionType": "post-optimize-compaction",
+              "compressionRatioChosen": -1.0,
+              "compressionRatioFromPersistedEntry": false,
+              "compressionRatioFromSampling": -1.0,
+              "compressionRatioNumSamples": 0,
+              "compressionRatioSamplingTimeMs": "<MS>",
+              "compressionRatioSource": "n/a",
+              "compressionRatioStalenessReason": "n/a",
+              "compressionRatioTriggeredScaling": false,
+              "coordinatorEventMetrics": null,
+              "currentIteration": 1,
+              "isFull": false,
+              "isNewMetadataCreated": false,
+              "isPOTriggered": false,
+              "isPipelinedOptimizer": false,
+              "logicalSizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "logicalSizeOfFilesClassifiedToLeafNodesInBytes": 7589,
+              "maxFileSize": 67108864,
+              "maxIterations": 1,
+              "maxOptimizeBatchesInParallel": 15,
+              "minFileSize": 33554432,
+              "nodeMinNumFilesToCompact": 0,
+              "numAddedFilesWithSameMinMaxOnClusteringColumns": [
+                0
+              ],
+              "numClusteringTasksNotPlannedDueToPO": 0,
+              "numClusteringTasksPlanned": 0,
+              "numCompactionTasksPlanned": 1,
+              "numCompactionTasksPlannedUndoneDueToPO": 0,
+              "numDowncastDimensions": null,
+              "numFilesClassifiedToIntermediateNodes": 0,
+              "numFilesClassifiedToLeafNodes": 4,
+              "numFilesSkippedAfterExpansion": 0,
+              "numFilesSkippedByPredicates": 0,
+              "numFilesSkippedWithoutStats": 0,
+              "numGetFilesForNodeCalls": 0,
+              "numIdealFiles": 0,
+              "numIdealFilesWithTrimmedStringMaxValue": 0,
+              "numIntermediateNodesClustered": 0,
+              "numIntermediateNodesCompacted": 0,
+              "numIntermediateNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesClustered": 0,
+              "numLeafNodesCompacted": 0,
+              "numLeafNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesExpanded": 0,
+              "numNullValuesEncounteredForTransforms": 0,
+              "numOptimizeBatchesPlanned": 1,
+              "numSamplingJobs": 0,
+              "numSmallFilesSkippedAfterExpansion": 0,
+              "numThreadsForClassifier": null,
+              "pipelinedAssemblerMetrics": null,
+              "pipelinedOptimizerStatus": null,
+              "pipelinedPostFirstBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalPlanningTimeMs": "<MS>",
+              "predicates": null,
+              "sizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "sizeOfFilesClassifiedToLeafNodesInBytes": 7589,
+              "sizeOfTableInBytesBeforeLazyClustering": 7589,
+              "splitStrategy": null,
+              "timeMetrics": {
+                "classifierTimeMs": "<MS>",
+                "metadataCreationTimeMs": "<MS>",
+                "metadataLoadTimeMs": "<MS>",
+                "optimizerTimeMs": "<MS>",
+                "parentIndexBuildTimeMs": "<MS>",
+                "totalGetFilesForNodeCallsTimeMs": "<MS>",
+                "totalSamplingTimeMs": "<MS>"
+              },
+              "totalLogicalSizeOfDataToCompactInBytes": 7589,
+              "totalLogicalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalLogicalSizeOfDataToRewriteInBytes": 7589,
+              "totalLogicalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalLogicalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfDataToClusterInBytesNotPlannedDueToPO": 0,
+              "totalSizeOfDataToCompactInBytes": 7589,
+              "totalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalSizeOfDataToRewriteInBytes": 7589,
+              "totalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "withPredicates": false
+            },
+            "clusteringStats": null,
+            "deletionVectorStats": {
+              "numDeletionVectorRowsRemoved": 0,
+              "numDeletionVectorsRemoved": 0
+            },
+            "endTimeMs": "<MS>",
+            "fileAgeHistogram": null,
+            "filesAdded": {
+              "avg": 4143.0,
+              "max": 4143,
+              "min": 4143,
+              "totalFiles": 1,
+              "totalSize": 4143
+            },
+            "filesRemoved": {
+              "avg": 1897.25,
+              "max": 1969,
+              "min": 1849,
+              "totalFiles": 4,
+              "totalSize": 7589
+            },
+            "numBatches": 1,
+            "numBins": 0,
+            "numBytesSkippedToReduceWriteAmplification": 0,
+            "numFilesAdded": 1,
+            "numFilesRemoved": 4,
+            "numFilesSkippedToReduceWriteAmplification": 0,
+            "numFilesSortedWithinFiles": 0,
+            "numTableColumns": 3,
+            "numTableColumnsWithStats": 3,
+            "partitionsOptimized": 0,
+            "preserveInsertionOrder": true,
+            "recompressionCodec": null,
+            "skippedArchivedFiles": 0,
+            "startTimeMs": "<MS>",
+            "totalClusterParallelism": 8,
+            "totalConsideredFiles": 4,
+            "totalFilesSkipped": 0,
+            "totalScheduledTasks": 1,
+            "totalTaskExecutionTimeMs": "<MS>",
+            "zOrderStats": null
+          },
+          "path": ""
+        }
+      ],
+      "sql": "OPTIMIZE workspace.delta_world_capture.metrics",
+      "step": "optimize"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": false,
+          "clusteringColumns": [
+            "region"
+          ],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.metrics",
+          "numFiles": 1,
+          "partitionColumns": [],
+          "properties": {
+            "databricks.delta.expressionStats.selectedColumns": "upper(region),lower(region)",
+            "delta.checkpointPolicy": "v2",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 4143,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.metrics",
+      "step": "detail_after_optimize"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.metrics CLUSTER BY (id)",
+      "step": "cluster_by_other"
+    },
+    {
+      "columns": [
+        "path",
+        "metrics"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "metrics": {
+            "autoCompactParallelismStats": null,
+            "clusteringMetrics": {
+              "approxClusteringCoverage": null,
+              "approxClusteringQuality": null,
+              "approxClusteringQualityPerColumn": null,
+              "clusterThresholdStrategy": "log",
+              "clusteringStrategy": "sizeAware",
+              "compactionType": null,
+              "compressionRatioChosen": -1.0,
+              "compressionRatioFromPersistedEntry": false,
+              "compressionRatioFromSampling": -1.0,
+              "compressionRatioNumSamples": 0,
+              "compressionRatioSamplingTimeMs": "<MS>",
+              "compressionRatioSource": "n/a",
+              "compressionRatioStalenessReason": "n/a",
+              "compressionRatioTriggeredScaling": false,
+              "coordinatorEventMetrics": null,
+              "currentIteration": 1,
+              "isFull": true,
+              "isNewMetadataCreated": true,
+              "isPOTriggered": false,
+              "isPipelinedOptimizer": false,
+              "logicalSizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "logicalSizeOfFilesClassifiedToLeafNodesInBytes": 4143,
+              "maxFileSize": 67108864,
+              "maxIterations": 5,
+              "maxOptimizeBatchesInParallel": 2,
+              "minFileSize": 16777216,
+              "nodeMinNumFilesToCompact": 4,
+              "numAddedFilesWithSameMinMaxOnClusteringColumns": null,
+              "numClusteringTasksNotPlannedDueToPO": 0,
+              "numClusteringTasksPlanned": 0,
+              "numCompactionTasksPlanned": 0,
+              "numCompactionTasksPlannedUndoneDueToPO": 0,
+              "numDowncastDimensions": null,
+              "numFilesClassifiedToIntermediateNodes": 0,
+              "numFilesClassifiedToLeafNodes": 1,
+              "numFilesSkippedAfterExpansion": 0,
+              "numFilesSkippedByPredicates": 0,
+              "numFilesSkippedWithoutStats": 0,
+              "numGetFilesForNodeCalls": 0,
+              "numIdealFiles": 0,
+              "numIdealFilesWithTrimmedStringMaxValue": 0,
+              "numIntermediateNodesClustered": 0,
+              "numIntermediateNodesCompacted": 0,
+              "numIntermediateNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesClustered": 0,
+              "numLeafNodesCompacted": 0,
+              "numLeafNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesExpanded": 0,
+              "numNullValuesEncounteredForTransforms": 0,
+              "numOptimizeBatchesPlanned": 0,
+              "numSamplingJobs": 0,
+              "numSmallFilesSkippedAfterExpansion": 0,
+              "numThreadsForClassifier": null,
+              "pipelinedAssemblerMetrics": null,
+              "pipelinedOptimizerStatus": null,
+              "pipelinedPostFirstBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalPlanningTimeMs": "<MS>",
+              "predicates": null,
+              "sizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "sizeOfFilesClassifiedToLeafNodesInBytes": 4143,
+              "sizeOfTableInBytesBeforeLazyClustering": 4143,
+              "splitStrategy": "defaultSplitStrategy",
+              "timeMetrics": {
+                "classifierTimeMs": "<MS>",
+                "metadataCreationTimeMs": "<MS>",
+                "metadataLoadTimeMs": "<MS>",
+                "optimizerTimeMs": "<MS>",
+                "parentIndexBuildTimeMs": "<MS>",
+                "totalGetFilesForNodeCallsTimeMs": "<MS>",
+                "totalSamplingTimeMs": "<MS>"
+              },
+              "totalLogicalSizeOfDataToCompactInBytes": 0,
+              "totalLogicalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalLogicalSizeOfDataToRewriteInBytes": 0,
+              "totalLogicalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalLogicalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfDataToClusterInBytesNotPlannedDueToPO": 0,
+              "totalSizeOfDataToCompactInBytes": 0,
+              "totalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalSizeOfDataToRewriteInBytes": 0,
+              "totalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "withPredicates": false
+            },
+            "clusteringStats": null,
+            "deletionVectorStats": {
+              "numDeletionVectorRowsRemoved": 0,
+              "numDeletionVectorsRemoved": 0
+            },
+            "endTimeMs": "<MS>",
+            "fileAgeHistogram": null,
+            "filesAdded": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "filesRemoved": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "numBatches": 0,
+            "numBins": 0,
+            "numBytesSkippedToReduceWriteAmplification": 0,
+            "numFilesAdded": 0,
+            "numFilesRemoved": 0,
+            "numFilesSkippedToReduceWriteAmplification": 0,
+            "numFilesSortedWithinFiles": 0,
+            "numTableColumns": 3,
+            "numTableColumnsWithStats": 3,
+            "partitionsOptimized": 0,
+            "preserveInsertionOrder": false,
+            "recompressionCodec": null,
+            "skippedArchivedFiles": 0,
+            "startTimeMs": "<MS>",
+            "totalClusterParallelism": 8,
+            "totalConsideredFiles": 1,
+            "totalFilesSkipped": 0,
+            "totalScheduledTasks": 0,
+            "totalTaskExecutionTimeMs": "<MS>",
+            "zOrderStats": null
+          },
+          "path": ""
+        },
+        {
+          "metrics": {
+            "autoCompactParallelismStats": null,
+            "clusteringMetrics": {
+              "approxClusteringCoverage": null,
+              "approxClusteringQuality": null,
+              "approxClusteringQualityPerColumn": null,
+              "clusterThresholdStrategy": null,
+              "clusteringStrategy": null,
+              "compactionType": "post-optimize-compaction",
+              "compressionRatioChosen": -1.0,
+              "compressionRatioFromPersistedEntry": false,
+              "compressionRatioFromSampling": -1.0,
+              "compressionRatioNumSamples": 0,
+              "compressionRatioSamplingTimeMs": "<MS>",
+              "compressionRatioSource": "n/a",
+              "compressionRatioStalenessReason": "n/a",
+              "compressionRatioTriggeredScaling": false,
+              "coordinatorEventMetrics": null,
+              "currentIteration": 1,
+              "isFull": false,
+              "isNewMetadataCreated": false,
+              "isPOTriggered": false,
+              "isPipelinedOptimizer": false,
+              "logicalSizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "logicalSizeOfFilesClassifiedToLeafNodesInBytes": 0,
+              "maxFileSize": 67108864,
+              "maxIterations": 1,
+              "maxOptimizeBatchesInParallel": 15,
+              "minFileSize": 33554432,
+              "nodeMinNumFilesToCompact": 0,
+              "numAddedFilesWithSameMinMaxOnClusteringColumns": null,
+              "numClusteringTasksNotPlannedDueToPO": 0,
+              "numClusteringTasksPlanned": 0,
+              "numCompactionTasksPlanned": 0,
+              "numCompactionTasksPlannedUndoneDueToPO": 0,
+              "numDowncastDimensions": null,
+              "numFilesClassifiedToIntermediateNodes": 0,
+              "numFilesClassifiedToLeafNodes": 0,
+              "numFilesSkippedAfterExpansion": 0,
+              "numFilesSkippedByPredicates": 0,
+              "numFilesSkippedWithoutStats": 0,
+              "numGetFilesForNodeCalls": 0,
+              "numIdealFiles": 0,
+              "numIdealFilesWithTrimmedStringMaxValue": 0,
+              "numIntermediateNodesClustered": 0,
+              "numIntermediateNodesCompacted": 0,
+              "numIntermediateNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesClustered": 0,
+              "numLeafNodesCompacted": 0,
+              "numLeafNodesCompactedUndoneDueToPO": 0,
+              "numLeafNodesExpanded": 0,
+              "numNullValuesEncounteredForTransforms": 0,
+              "numOptimizeBatchesPlanned": 0,
+              "numSamplingJobs": 0,
+              "numSmallFilesSkippedAfterExpansion": 0,
+              "numThreadsForClassifier": null,
+              "pipelinedAssemblerMetrics": null,
+              "pipelinedOptimizerStatus": null,
+              "pipelinedPostFirstBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalBatchWaitTimeMs": "<MS>",
+              "pipelinedTotalPlanningTimeMs": "<MS>",
+              "predicates": null,
+              "sizeOfFilesClassifiedToIntermediateNodesInBytes": 0,
+              "sizeOfFilesClassifiedToLeafNodesInBytes": 0,
+              "sizeOfTableInBytesBeforeLazyClustering": 4143,
+              "splitStrategy": null,
+              "timeMetrics": {
+                "classifierTimeMs": "<MS>",
+                "metadataCreationTimeMs": "<MS>",
+                "metadataLoadTimeMs": "<MS>",
+                "optimizerTimeMs": "<MS>",
+                "parentIndexBuildTimeMs": "<MS>",
+                "totalGetFilesForNodeCallsTimeMs": "<MS>",
+                "totalSamplingTimeMs": "<MS>"
+              },
+              "totalLogicalSizeOfDataToCompactInBytes": 0,
+              "totalLogicalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalLogicalSizeOfDataToRewriteInBytes": 0,
+              "totalLogicalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalLogicalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfDataToClusterInBytesNotPlannedDueToPO": 0,
+              "totalSizeOfDataToCompactInBytes": 0,
+              "totalSizeOfDataToCompactInBytesUndoneDueToPO": 0,
+              "totalSizeOfDataToRewriteInBytes": 0,
+              "totalSizeOfFilesSkippedAfterExpansionInBytes": 0,
+              "totalSizeOfSmallFilesSkippedAfterExpansionInBytes": 0,
+              "withPredicates": false
+            },
+            "clusteringStats": null,
+            "deletionVectorStats": {
+              "numDeletionVectorRowsRemoved": 0,
+              "numDeletionVectorsRemoved": 0
+            },
+            "endTimeMs": "<MS>",
+            "fileAgeHistogram": null,
+            "filesAdded": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "filesRemoved": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "numBatches": 0,
+            "numBins": 0,
+            "numBytesSkippedToReduceWriteAmplification": 0,
+            "numFilesAdded": 0,
+            "numFilesRemoved": 0,
+            "numFilesSkippedToReduceWriteAmplification": 0,
+            "numFilesSortedWithinFiles": 0,
+            "numTableColumns": 3,
+            "numTableColumnsWithStats": 3,
+            "partitionsOptimized": 0,
+            "preserveInsertionOrder": true,
+            "recompressionCodec": null,
+            "skippedArchivedFiles": 0,
+            "startTimeMs": "<MS>",
+            "totalClusterParallelism": 8,
+            "totalConsideredFiles": 1,
+            "totalFilesSkipped": 1,
+            "totalScheduledTasks": 0,
+            "totalTaskExecutionTimeMs": "<MS>",
+            "zOrderStats": null
+          },
+          "path": ""
+        },
+        {
+          "metrics": {
+            "autoCompactParallelismStats": null,
+            "clusteringMetrics": null,
+            "clusteringStats": null,
+            "deletionVectorStats": {
+              "numDeletionVectorRowsRemoved": 0,
+              "numDeletionVectorsRemoved": 0
+            },
+            "endTimeMs": "<MS>",
+            "fileAgeHistogram": null,
+            "filesAdded": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "filesRemoved": {
+              "avg": 0.0,
+              "max": null,
+              "min": null,
+              "totalFiles": 0,
+              "totalSize": 0
+            },
+            "numBatches": 0,
+            "numBins": 0,
+            "numBytesSkippedToReduceWriteAmplification": 0,
+            "numFilesAdded": 0,
+            "numFilesRemoved": 0,
+            "numFilesSkippedToReduceWriteAmplification": 0,
+            "numFilesSortedWithinFiles": 0,
+            "numTableColumns": 3,
+            "numTableColumnsWithStats": 3,
+            "partitionsOptimized": 0,
+            "preserveInsertionOrder": true,
+            "recompressionCodec": "ZSTD",
+            "skippedArchivedFiles": 0,
+            "startTimeMs": "<MS>",
+            "totalClusterParallelism": 8,
+            "totalConsideredFiles": 1,
+            "totalFilesSkipped": 0,
+            "totalScheduledTasks": 0,
+            "totalTaskExecutionTimeMs": "<MS>",
+            "zOrderStats": null
+          },
+          "path": ""
+        }
+      ],
+      "sql": "OPTIMIZE workspace.delta_world_capture.metrics FULL",
+      "step": "optimize_full"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": false,
+          "clusteringColumns": [
+            "id"
+          ],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.metrics",
+          "numFiles": 1,
+          "partitionColumns": [],
+          "properties": {
+            "databricks.delta.expressionStats.selectedColumns": "upper(region),lower(region)",
+            "delta.checkpointPolicy": "v2",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 4143,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.metrics",
+      "step": "detail_final"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "auto": "false",
+            "batchId": "<ID>",
+            "clusterBy": "[\"id\"]",
+            "isFull": "true",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 7,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 8
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "CLUSTER BY",
+          "operationMetrics": {},
+          "operationParameters": {
+            "newClusteringColumns": "id",
+            "oldClusteringColumns": "region"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 6,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 7
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "4143",
+            "minFileSize": "4143",
+            "numAddedBytes": "4143",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "0",
+            "numRemovedBytes": "7589",
+            "numRemovedFiles": "4",
+            "p25FileSize": "4143",
+            "p50FileSize": "4143",
+            "p75FileSize": "4143"
+          },
+          "operationParameters": {
+            "auto": "false",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 5,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 6
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "auto": "false",
+            "batchId": "<ID>",
+            "clusterBy": "[\"region\"]",
+            "isFull": "false",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 4,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 5
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1849",
+            "numOutputRows": "250"
+          },
+          "operationParameters": {
+            "clusterBy": "[\"region\"]",
+            "clusteringOnWriteStatus": "fast-path clustering triggered",
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1873",
+            "numOutputRows": "250"
+          },
+          "operationParameters": {
+            "clusterBy": "[\"region\"]",
+            "clusteringOnWriteStatus": "fast-path clustering triggered",
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1898",
+            "numOutputRows": "250"
+          },
+          "operationParameters": {
+            "clusterBy": "[\"region\"]",
+            "clusteringOnWriteStatus": "fast-path clustering triggered",
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1969",
+            "numOutputRows": "250"
+          },
+          "operationParameters": {
+            "clusterBy": "[\"region\"]",
+            "clusteringOnWriteStatus": "fast-path clustering triggered",
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[\"region\"]",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"databricks.delta.expressionStats.selectedColumns\":\"upper(region),lower(region)\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_capture.metrics",
+      "step": "history"
+    }
+  ]
+}

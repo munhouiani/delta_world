@@ -1,0 +1,32 @@
+{
+ "text": "[NOT_SUPPORTED_WITH_SERVERLESS] CACHE TABLE is not supported on serverless compute. SQLSTATE: 0A000",
+ "spans": [
+  [
+   0,
+   32,
+   "env_predictable"
+  ],
+  [
+   32,
+   37,
+   "env_trivial"
+  ],
+  [
+   37,
+   38,
+   "env_predictable"
+  ],
+  [
+   38,
+   43,
+   "env_trivial"
+  ],
+  [
+   43,
+   99,
+   "env_predictable"
+  ]
+ ],
+ "obs_type": "error",
+ "truncated_tokens": 0
+}

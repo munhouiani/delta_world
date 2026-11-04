@@ -1,0 +1,56 @@
+[project]
+name = "delta-world"
+version = "0.1.0"
+description = "A Delta Lake simulator and an ECHO-versus-GRPO training pipeline for data-engineering agents."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = "~=3.12.0"
+dependencies = [
+    "verifiers==0.4.0",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+# The simulator: Spark Connect and Delta Lake. Needs Java 17.
+sim = [
+    "pyspark[connect]==4.2.0",
+    "delta-spark==4.4.1",
+    "pandas<3",  # PySpark 4.2 warns that it does not fully support pandas 3
+]
+# The episode service and the renderer training shares with it.
+rl = [
+    "renderers[transformers] @ git+https://github.com/PrimeIntellect-ai/renderers@5d870d8eaa65114f5bef8a4cffc146fbcb418ec4",
+    "starlette",
+    "uvicorn",
+]
+teacher = ["anthropic"]
+modal = ["modal==1.6.3"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true  # the `renderers` pin
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/delta_world"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["container"]
+markers = [
+    "spark: needs Java 17 and the sim extra; starts a local Spark Connect server",
+    "slow: takes many minutes (the calibration of every policy); run with -m slow",
+]
+addopts = "-m 'not slow'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

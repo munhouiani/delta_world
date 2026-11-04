@@ -1,0 +1,620 @@
+{
+  "backend": "databricks",
+  "scenario": "c_schema",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.events (id INT, kind STRING, value INT) USING DELTA",
+      "step": "create"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": true,
+          "clusteringColumns": [],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.events",
+          "numFiles": 0,
+          "partitionColumns": [],
+          "properties": {
+            "delta.checkpointPolicy": "v2",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 0,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.events",
+      "step": "detail_after_create"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 2,
+          "num_inserted_rows": 2
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.events VALUES (1, 'click', 3), (2, 'view', 5)",
+      "step": "seed"
+    },
+    {
+      "error": {
+        "condition": "DELTA_METADATA_MISMATCH",
+        "message": "[DELTA_METADATA_MISMATCH] A metadata mismatch was detected when writing to the Delta table.",
+        "sqlstate": "42KDG"
+      },
+      "ok": false,
+      "sql": "INSERT INTO workspace.delta_world_capture.events VALUES (3, 'click', 7, 'extra')",
+      "step": "insert_extra_column"
+    },
+    {
+      "error": {
+        "condition": "CAST_INVALID_INPUT",
+        "message": "[CAST_INVALID_INPUT] The value 'not-a-number' of the type \"STRING\" cannot be cast to \"INT\" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018",
+        "sqlstate": "22018"
+      },
+      "ok": false,
+      "sql": "INSERT INTO workspace.delta_world_capture.events VALUES (4, 'view', 'not-a-number')",
+      "step": "insert_wrong_type"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.events (id, kind) VALUES (5, 'view')",
+      "step": "insert_missing_column"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.events ADD COLUMN source STRING",
+      "step": "add_column"
+    },
+    {
+      "error": {
+        "condition": "DELTA_UNSUPPORTED_ALTER_TABLE_CHANGE_COL_OP",
+        "message": "[DELTA_UNSUPPORTED_ALTER_TABLE_CHANGE_COL_OP] ALTER TABLE CHANGE COLUMN is not supported for changing column value from INT to BIGINT.",
+        "sqlstate": "0AKDC"
+      },
+      "ok": false,
+      "sql": "ALTER TABLE workspace.delta_world_capture.events ALTER COLUMN value TYPE BIGINT",
+      "step": "widen_type"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.events SET TBLPROPERTIES ('delta.enableTypeWidening' = 'true')",
+      "step": "enable_type_widening"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.events ALTER COLUMN value TYPE BIGINT",
+      "step": "widen_type_after"
+    },
+    {
+      "error": {
+        "condition": "DELTA_UNSUPPORTED_RENAME_COLUMN.ENABLE_COLUMN_MAPPING",
+        "message": "[DELTA_UNSUPPORTED_RENAME_COLUMN.ENABLE_COLUMN_MAPPING] Column rename is not supported for your Delta table. Enable Column Mapping on your Delta table with mapping mode 'name' by running:",
+        "sqlstate": "0AKDC"
+      },
+      "ok": false,
+      "sql": "ALTER TABLE workspace.delta_world_capture.events RENAME COLUMN kind TO event_kind",
+      "step": "rename_column"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.events SET TBLPROPERTIES ('delta.columnMapping.mode' = 'name')",
+      "step": "enable_column_mapping"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "ALTER TABLE workspace.delta_world_capture.events RENAME COLUMN kind TO event_kind",
+      "step": "rename_column_after"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_updated_rows",
+        "num_deleted_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_deleted_rows": 0,
+          "num_inserted_rows": 1,
+          "num_updated_rows": 0
+        }
+      ],
+      "sql": "MERGE WITH SCHEMA EVOLUTION INTO workspace.delta_world_capture.events t USING (SELECT 6 AS id, 'view' AS event_kind, CAST(1 AS BIGINT) AS value, 'web' AS source, 'eu' AS region) s ON t.id = s.id WHEN NOT MATCHED THEN INSERT *",
+      "step": "merge_with_schema_evolution"
+    },
+    {
+      "columns": [
+        "id",
+        "event_kind",
+        "value",
+        "source",
+        "region"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "event_kind": "click",
+          "id": 1,
+          "region": null,
+          "source": null,
+          "value": 3
+        },
+        {
+          "event_kind": "view",
+          "id": 2,
+          "region": null,
+          "source": null,
+          "value": 5
+        },
+        {
+          "event_kind": "view",
+          "id": 5,
+          "region": null,
+          "source": null,
+          "value": null
+        },
+        {
+          "event_kind": "view",
+          "id": 6,
+          "region": "eu",
+          "source": "web",
+          "value": 1
+        }
+      ],
+      "sql": "SELECT * FROM workspace.delta_world_capture.events ORDER BY id",
+      "step": "read_after"
+    },
+    {
+      "columns": [
+        "col_name",
+        "data_type",
+        "comment"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "col_name": "id",
+          "comment": null,
+          "data_type": "int"
+        },
+        {
+          "col_name": "event_kind",
+          "comment": null,
+          "data_type": "string"
+        },
+        {
+          "col_name": "value",
+          "comment": null,
+          "data_type": "bigint"
+        },
+        {
+          "col_name": "source",
+          "comment": null,
+          "data_type": "string"
+        },
+        {
+          "col_name": "region",
+          "comment": null,
+          "data_type": "string"
+        },
+        {
+          "col_name": "# Clustering Information",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "# col_name",
+          "comment": "comment",
+          "data_type": "data_type"
+        }
+      ],
+      "sql": "DESCRIBE TABLE workspace.delta_world_capture.events",
+      "step": "describe"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": true,
+          "clusteringColumns": [],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.events",
+          "numFiles": 3,
+          "partitionColumns": [],
+          "properties": {
+            "delta.checkpointPolicy": "v2",
+            "delta.columnMapping.maxColumnId": "<ID>",
+            "delta.columnMapping.mode": "name",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.enableTypeWidening": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 4726,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "columnMapping",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "typeWidening",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.events",
+      "step": "detail"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "MERGE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "materializeSourceTimeMs": "<MS>",
+            "numOutputRows": "1",
+            "numSourceRows": "1",
+            "numTargetBytesAdded": "2265",
+            "numTargetBytesRemoved": "0",
+            "numTargetChangeFilesAdded": "0",
+            "numTargetDeletionVectorsAdded": "0",
+            "numTargetDeletionVectorsRemoved": "0",
+            "numTargetDeletionVectorsUpdated": "0",
+            "numTargetFilesAdded": "1",
+            "numTargetFilesRemoved": "0",
+            "numTargetRowsCopied": "0",
+            "numTargetRowsDeleted": "0",
+            "numTargetRowsInserted": "1",
+            "numTargetRowsMatchedDeleted": "0",
+            "numTargetRowsMatchedUpdated": "0",
+            "numTargetRowsNotMatchedBySourceDeleted": "0",
+            "numTargetRowsNotMatchedBySourceUpdated": "0",
+            "numTargetRowsUpdated": "0",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "matchedPredicates": "[]",
+            "notMatchedBySourcePredicates": "[]",
+            "notMatchedPredicates": "[{\"actionType\":\"insert\"}]",
+            "predicate": "[\"(id#<ID> = id#<ID>)\"]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 7,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 8
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "RENAME COLUMN",
+          "operationMetrics": {},
+          "operationParameters": {
+            "newColumnPath": "event_kind",
+            "oldColumnPath": "kind"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 6,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 7
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "SET TBLPROPERTIES",
+          "operationMetrics": {},
+          "operationParameters": {
+            "properties": "{\"delta.columnMapping.mode\":\"name\"}"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 5,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 6
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CHANGE COLUMN",
+          "operationMetrics": {},
+          "operationParameters": {
+            "column": "{\"name\":\"value\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}}"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 4,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 5
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "SET TBLPROPERTIES",
+          "operationMetrics": {},
+          "operationParameters": {
+            "properties": "{\"delta.enableTypeWidening\":\"true\"}"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "ADD COLUMNS",
+          "operationMetrics": {},
+          "operationParameters": {
+            "columns": "[{\"column\":{\"name\":\"source\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}}}]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1210",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1251",
+            "numOutputRows": "2"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusterByAuto": "true",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_capture.events",
+      "step": "history"
+    }
+  ]
+}

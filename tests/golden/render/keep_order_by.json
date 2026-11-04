@@ -1,0 +1,37 @@
+{
+ "text": "id\n3\n1\n2",
+ "spans": [
+  [
+   0,
+   3,
+   "env_trivial"
+  ],
+  [
+   3,
+   4,
+   "env_predictable"
+  ],
+  [
+   4,
+   5,
+   "env_trivial"
+  ],
+  [
+   5,
+   6,
+   "env_predictable"
+  ],
+  [
+   6,
+   7,
+   "env_trivial"
+  ],
+  [
+   7,
+   8,
+   "env_predictable"
+  ]
+ ],
+ "obs_type": "query_result",
+ "truncated_tokens": 0
+}

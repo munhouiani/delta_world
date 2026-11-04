@@ -1,0 +1,262 @@
+{
+  "backend": "databricks",
+  "scenario": "e_data_quality",
+  "steps": [
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.sales USING DELTA AS SELECT CAST(id AS INT) AS id, CASE WHEN id % 7 = 0 THEN NULL ELSE concat('r', CAST(id % 3 AS STRING)) END AS region, CAST(id * 2.5 AS DECIMAL(10,2)) AS amount FROM range(50)",
+      "step": "create"
+    },
+    {
+      "columns": [
+        "database",
+        "tableName",
+        "isTemporary"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "database": "delta_world_capture",
+          "isTemporary": false,
+          "tableName": "sales"
+        }
+      ],
+      "sql": "SHOW TABLES IN workspace.delta_world_capture",
+      "step": "show_tables"
+    },
+    {
+      "columns": [
+        "col_name",
+        "data_type",
+        "comment"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "col_name": "id",
+          "comment": null,
+          "data_type": "int"
+        },
+        {
+          "col_name": "region",
+          "comment": null,
+          "data_type": "string"
+        },
+        {
+          "col_name": "amount",
+          "comment": null,
+          "data_type": "decimal(10,2)"
+        },
+        {
+          "col_name": "# Clustering Information",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "# col_name",
+          "comment": "comment",
+          "data_type": "data_type"
+        }
+      ],
+      "sql": "DESCRIBE TABLE workspace.delta_world_capture.sales",
+      "step": "describe"
+    },
+    {
+      "columns": [
+        "col_name",
+        "data_type",
+        "comment"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "col_name": "id",
+          "comment": null,
+          "data_type": "int"
+        },
+        {
+          "col_name": "region",
+          "comment": null,
+          "data_type": "string"
+        },
+        {
+          "col_name": "amount",
+          "comment": null,
+          "data_type": "decimal(10,2)"
+        },
+        {
+          "col_name": "# Clustering Information",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "# col_name",
+          "comment": "comment",
+          "data_type": "data_type"
+        },
+        {
+          "col_name": "",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "# Delta Statistics Columns",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "Column Names",
+          "comment": "",
+          "data_type": "id, region, amount"
+        },
+        {
+          "col_name": "Column Selection Method",
+          "comment": "",
+          "data_type": "first-32"
+        },
+        {
+          "col_name": "",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "# Detailed Table Information",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "Catalog",
+          "comment": "",
+          "data_type": "workspace"
+        },
+        {
+          "col_name": "Database",
+          "comment": "",
+          "data_type": "delta_world_capture"
+        },
+        {
+          "col_name": "Table",
+          "comment": "",
+          "data_type": "sales"
+        },
+        {
+          "col_name": "Created Time",
+          "comment": "",
+          "data_type": "<TS>"
+        },
+        {
+          "col_name": "Last Access",
+          "comment": "",
+          "data_type": "UNKNOWN"
+        },
+        {
+          "col_name": "Created By",
+          "comment": "",
+          "data_type": "Spark "
+        },
+        {
+          "col_name": "Statistics",
+          "comment": "",
+          "data_type": "10437 bytes, 50 rows"
+        },
+        {
+          "col_name": "Type",
+          "comment": "",
+          "data_type": "MANAGED"
+        },
+        {
+          "col_name": "Location",
+          "comment": "",
+          "data_type": ""
+        },
+        {
+          "col_name": "Provider",
+          "comment": "",
+          "data_type": "delta"
+        },
+        {
+          "col_name": "Owner",
+          "comment": "",
+          "data_type": "<USER>"
+        },
+        {
+          "col_name": "Is_managed_location",
+          "comment": "",
+          "data_type": "true"
+        },
+        {
+          "col_name": "Predictive Optimization",
+          "comment": "",
+          "data_type": "ENABLE (inherited from METASTORE metastore_aws_us_east_2)"
+        },
+        {
+          "col_name": "Table Properties",
+          "comment": "",
+          "data_type": "[clusterByAuto=true,clusteringColumns=[],delta.checkpointPolicy=v2,delta.enableDeletionVectors=true,delta.enableRowTracking=true,delta.feature.appendOnly=supported,delta.feature.clustering=supported,delta.feature.deletionVectors=supported,delta.feature.domainMetadata=supported,delta.feature.invariants=supported,delta.feature.rowTracking=supported,delta.feature.v2Checkpoint=supported,delta.minReaderVersion=3,delta.minWriterVersion=7,delta.parquet.compression.codec=zstd,delta.parquet.format.version=2.12.0,delta.parquet.format.version.afe.internal=2.12.0,delta.rowTracking.materializedRowCommitVersionColumnName=_row-commit-version-col-<ID>,delta.rowTracking.materializedRowIdColumnName=_row-id-col-<ID>,io.unitycatalog.tableId=<ID>]"
+        }
+      ],
+      "sql": "DESCRIBE TABLE EXTENDED workspace.delta_world_capture.sales",
+      "step": "describe_extended"
+    },
+    {
+      "columns": [
+        "col_name"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "col_name": "id"
+        },
+        {
+          "col_name": "region"
+        },
+        {
+          "col_name": "amount"
+        }
+      ],
+      "sql": "SHOW COLUMNS IN workspace.delta_world_capture.sales",
+      "step": "show_columns"
+    },
+    {
+      "columns": [
+        "count(*)",
+        "count(DISTINCTregion)",
+        "sum(amount)",
+        "avg(amount)",
+        "min(id)",
+        "max(id)"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "avg(amount)": "61.250000",
+          "count(*)": 50,
+          "count(DISTINCTregion)": 3,
+          "max(id)": 49,
+          "min(id)": 0,
+          "sum(amount)": "3062.50"
+        }
+      ],
+      "sql": "SELECT count(*), count(DISTINCT region), sum(amount), avg(amount), min(id), max(id) FROM workspace.delta_world_capture.sales",
+      "step": "aggregates"
+    },
+    {
+      "columns": [
+        "nulls"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "nulls": 8
+        }
+      ],
+      "sql": "SELECT count(*) FILTER (WHERE region IS NULL) AS nulls FROM workspace.delta_world_capture.sales",
+      "step": "null_count"
+    }
+  ]
+}

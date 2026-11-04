@@ -1,0 +1,208 @@
+{
+  "backend": "databricks",
+  "scenario": "restrictions",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.r (id INT) USING DELTA",
+      "step": "create"
+    },
+    {
+      "error": {
+        "condition": "NOT_SUPPORTED_WITH_SERVERLESS",
+        "message": "[NOT_SUPPORTED_WITH_SERVERLESS] GLOBAL TEMPORARY VIEW is not supported on serverless compute. SQLSTATE: 0A000",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "sql": "CREATE GLOBAL TEMP VIEW gv AS SELECT 1 AS x",
+      "step": "global_temp_view"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TEMP VIEW tv AS SELECT 1 AS x",
+      "step": "temp_view"
+    },
+    {
+      "error": {
+        "condition": "NOT_SUPPORTED_WITH_SERVERLESS",
+        "message": "[NOT_SUPPORTED_WITH_SERVERLESS] CACHE TABLE is not supported on serverless compute. SQLSTATE: 0A000",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "sql": "CACHE TABLE workspace.delta_world_capture.r",
+      "step": "cache_table"
+    },
+    {
+      "error": {
+        "condition": "NOT_SUPPORTED_WITH_SERVERLESS",
+        "message": "[NOT_SUPPORTED_WITH_SERVERLESS] UNCACHE TABLE is not supported on serverless compute. SQLSTATE: 0A000",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "sql": "UNCACHE TABLE workspace.delta_world_capture.r",
+      "step": "uncache_table"
+    },
+    {
+      "error": {
+        "condition": "NOT_SUPPORTED_WITH_SERVERLESS",
+        "message": "[NOT_SUPPORTED_WITH_SERVERLESS] REFRESH TABLE is not supported on serverless compute. SQLSTATE: 0A000",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "sql": "REFRESH TABLE workspace.delta_world_capture.r",
+      "step": "refresh_table"
+    },
+    {
+      "error": {
+        "condition": "NOT_SUPPORTED_WITH_SERVERLESS",
+        "message": "[NOT_SUPPORTED_WITH_SERVERLESS] CLEAR CACHE is not supported on serverless compute. SQLSTATE: 0A000",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "sql": "CLEAR CACHE",
+      "step": "clear_cache"
+    },
+    {
+      "error": {
+        "condition": "JVM_ATTRIBUTE_NOT_SUPPORTED",
+        "message": "[JVM_ATTRIBUTE_NOT_SUPPORTED] Attribute `sparkContext` is not available on Standard access mode or Serverless compute because it requires direct access to the Spark driver JVM. Switch to Dedicated access mode to use it.",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "python": "spark.sparkContext",
+      "step": "spark_context"
+    },
+    {
+      "error": {
+        "condition": "RDD_NOT_SUPPORTED",
+        "message": "[RDD_NOT_SUPPORTED] Resilient Distributed Datasets (RDDs) are not available on Standard access mode or Serverless compute. Use the DataFrame API instead, or switch to Dedicated access mode.",
+        "sqlstate": "0A000"
+      },
+      "ok": false,
+      "python": "spark.range(3).rdd.count()",
+      "step": "rdd"
+    },
+    {
+      "columns": [
+        "path",
+        "name",
+        "size",
+        "modification_time"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "modification_time": "<TS>",
+          "name": "Volumes/",
+          "path": "dbfs:/Volumes/",
+          "size": 0
+        },
+        {
+          "modification_time": "<TS>",
+          "name": "Workspace/",
+          "path": "dbfs:/Workspace/",
+          "size": 0
+        },
+        {
+          "modification_time": "<TS>",
+          "name": "databricks-datasets/",
+          "path": "dbfs:/databricks-datasets/",
+          "size": 0
+        }
+      ],
+      "sql": "LIST 'dbfs:/'",
+      "step": "list_dbfs_root"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe/_delta_log SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').parquet('dbfs:/tmp/delta_world_probe')",
+      "step": "write_dbfs_root"
+    },
+    {
+      "error": {
+        "condition": "FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY",
+        "message": "[FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY] Failed to create plan for direct query on files: parquet SQLSTATE: 58030",
+        "sqlstate": "58030"
+      },
+      "ok": false,
+      "sql": "SELECT * FROM parquet.`dbfs:/tmp/delta_world_probe`",
+      "step": "read_dbfs_root"
+    },
+    {
+      "error": {
+        "condition": "INVALID_PARAMETER_VALUE",
+        "message": "INVALID_PARAMETER_VALUE: [INVALID_PATH_STRING] The path '' is not a valid file system path. Reason: Can not create a Path from an empty string SQLSTATE: 22KD1",
+        "sqlstate": "22023"
+      },
+      "ok": false,
+      "python": "location = spark.sql('DESCRIBE DETAIL workspace.delta_world_capture.r').first()['location']\nspark.sql(f\"LIST '{location}'\").show()",
+      "step": "list_table_storage"
+    },
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE VOLUME workspace.delta_world_capture.files",
+      "step": "create_volume"
+    },
+    {
+      "error": {
+        "condition": "SCHEMA_NOT_FOUND",
+        "message": "[SCHEMA_NOT_FOUND] The schema `workspace.delta_world_capture` cannot be found. Verify the spelling and correctness of the schema and catalog.",
+        "sqlstate": "42704"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').parquet('/Volumes/workspace/delta_world_capture/files/probe')",
+      "step": "write_volume"
+    },
+    {
+      "columns": [
+        "path",
+        "name",
+        "size",
+        "modification_time"
+      ],
+      "ok": true,
+      "rows": [],
+      "sql": "LIST '/Volumes/workspace/delta_world_capture/files/'",
+      "step": "list_volume"
+    },
+    {
+      "error": {
+        "condition": "PATH_NOT_FOUND",
+        "message": "[PATH_NOT_FOUND] Path does not exist: dbfs:/Volumes/workspace/delta_world_capture/files/probe. SQLSTATE: 42K03",
+        "sqlstate": "42K03"
+      },
+      "ok": false,
+      "sql": "SELECT count(*) AS n FROM parquet.`/Volumes/workspace/delta_world_capture/files/probe`",
+      "step": "read_volume"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "ok": true,
+      "rows": [],
+      "sql": "SELECT * FROM delta_world_capture.r",
+      "step": "two_part_name"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "ok": true,
+      "rows": [],
+      "sql": "SELECT * FROM r",
+      "step": "one_part_name"
+    }
+  ]
+}

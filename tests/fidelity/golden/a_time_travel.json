@@ -1,0 +1,979 @@
+{
+  "backend": "databricks",
+  "scenario": "a_time_travel",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE workspace.delta_world_capture.orders (id INT, name STRING, amount DECIMAL(10,2)) USING DELTA",
+      "step": "create"
+    },
+    {
+      "columns": [
+        "format",
+        "id",
+        "name",
+        "description",
+        "location",
+        "createdAt",
+        "lastModified",
+        "partitionColumns",
+        "clusteringColumns",
+        "numFiles",
+        "sizeInBytes",
+        "properties",
+        "minReaderVersion",
+        "minWriterVersion",
+        "tableFeatures",
+        "statistics",
+        "clusterByAuto"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterByAuto": true,
+          "clusteringColumns": [],
+          "createdAt": "<TS>",
+          "description": null,
+          "format": "delta",
+          "id": "<ID>",
+          "lastModified": "<TS>",
+          "location": "",
+          "minReaderVersion": 3,
+          "minWriterVersion": 7,
+          "name": "workspace.delta_world_capture.orders",
+          "numFiles": 0,
+          "partitionColumns": [],
+          "properties": {
+            "delta.checkpointPolicy": "v2",
+            "delta.enableDeletionVectors": "true",
+            "delta.enableRowTracking": "true",
+            "delta.parquet.compression.codec": "zstd",
+            "delta.parquet.format.version": "2.12.0",
+            "delta.parquet.format.version.afe.internal": "2.12.0",
+            "delta.rowTracking.materializedRowCommitVersionColumnName": "_row-commit-version-col-<ID>",
+            "delta.rowTracking.materializedRowIdColumnName": "_row-id-col-<ID>",
+            "io.unitycatalog.tableId": "<ID>"
+          },
+          "sizeInBytes": 0,
+          "statistics": {
+            "numDeletionVectors": 0,
+            "numRowsDeletedByDeletionVectors": 0
+          },
+          "tableFeatures": [
+            "appendOnly",
+            "clustering",
+            "deletionVectors",
+            "domainMetadata",
+            "invariants",
+            "rowTracking",
+            "v2Checkpoint"
+          ]
+        }
+      ],
+      "sql": "DESCRIBE DETAIL workspace.delta_world_capture.orders",
+      "step": "detail_after_create"
+    },
+    {
+      "columns": [
+        "key",
+        "value"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "key": "clusterByAuto",
+          "value": "true"
+        },
+        {
+          "key": "clusteringColumns",
+          "value": "[]"
+        },
+        {
+          "key": "delta.checkpointPolicy",
+          "value": "v2"
+        },
+        {
+          "key": "delta.enableDeletionVectors",
+          "value": "true"
+        },
+        {
+          "key": "delta.enableRowTracking",
+          "value": "true"
+        },
+        {
+          "key": "delta.feature.appendOnly",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.clustering",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.deletionVectors",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.domainMetadata",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.invariants",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.rowTracking",
+          "value": "supported"
+        },
+        {
+          "key": "delta.feature.v2Checkpoint",
+          "value": "supported"
+        },
+        {
+          "key": "delta.minReaderVersion",
+          "value": "3"
+        },
+        {
+          "key": "delta.minWriterVersion",
+          "value": "7"
+        },
+        {
+          "key": "delta.parquet.compression.codec",
+          "value": "zstd"
+        },
+        {
+          "key": "delta.parquet.format.version",
+          "value": "2.12.0"
+        },
+        {
+          "key": "delta.parquet.format.version.afe.internal",
+          "value": "2.12.0"
+        },
+        {
+          "key": "delta.rowTracking.materializedRowCommitVersionColumnName",
+          "value": "_row-commit-version-col-<ID>"
+        },
+        {
+          "key": "delta.rowTracking.materializedRowIdColumnName",
+          "value": "_row-id-col-<ID>"
+        },
+        {
+          "key": "io.unitycatalog.tableId",
+          "value": "<ID>"
+        }
+      ],
+      "sql": "SHOW TBLPROPERTIES workspace.delta_world_capture.orders",
+      "step": "tblproperties"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 2,
+          "num_inserted_rows": 2
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.orders VALUES (1, 'alpha', 10.00), (2, 'beta', 20.00)",
+      "step": "insert_1"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 2,
+          "num_inserted_rows": 2
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_capture.orders VALUES (3, 'gamma', 30.00), (4, 'delta', 40.00)",
+      "step": "insert_2"
+    },
+    {
+      "columns": [
+        "num_affected_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1
+        }
+      ],
+      "sql": "UPDATE workspace.delta_world_capture.orders SET amount = amount * 2 WHERE id = 2",
+      "step": "update"
+    },
+    {
+      "columns": [
+        "num_affected_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 3
+        }
+      ],
+      "sql": "DELETE FROM workspace.delta_world_capture.orders WHERE amount > 15",
+      "step": "errant_delete"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT OVERWRITE workspace.delta_world_capture.orders VALUES (9, 'bogus', 0.00)",
+      "step": "bad_overwrite"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numDeletionVectorsRemoved": "0",
+            "numFiles": "1",
+            "numOutputBytes": "1265",
+            "numOutputRows": "1",
+            "numRemovedBytes": "2048",
+            "numRemovedFiles": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Overwrite",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 6,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 7
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "2048",
+            "minFileSize": "2048",
+            "numAddedBytes": "2048",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "1",
+            "numRemovedBytes": "2130",
+            "numRemovedFiles": "1",
+            "p25FileSize": "2048",
+            "p50FileSize": "2048",
+            "p75FileSize": "2048"
+          },
+          "operationParameters": {
+            "auto": "true",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 5,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 6
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "DELETE",
+          "operationMetrics": {
+            "conflictDetectionTimeMs": "<MS>",
+            "executionTimeMs": "<MS>",
+            "numAddedBytes": "0",
+            "numAddedChangeFiles": "0",
+            "numAddedFiles": "0",
+            "numCopiedRows": "0",
+            "numDeletedRows": "3",
+            "numDeletionVectorsAdded": "0",
+            "numDeletionVectorsRemoved": "0",
+            "numDeletionVectorsUpdated": "0",
+            "numRemovedBytes": "3297",
+            "numRemovedFiles": "2",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "predicate": "[\"(amount#<ID> > 15.00)\"]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 5
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "2130",
+            "minFileSize": "2130",
+            "numAddedBytes": "2130",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "1",
+            "numRemovedBytes": "4583",
+            "numRemovedFiles": "3",
+            "p25FileSize": "2130",
+            "p50FileSize": "2130",
+            "p75FileSize": "2130"
+          },
+          "operationParameters": {
+            "auto": "true",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "UPDATE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "numAddedBytes": "2008",
+            "numAddedChangeFiles": "0",
+            "numAddedFiles": "1",
+            "numCopiedRows": "0",
+            "numDeletionVectorsAdded": "1",
+            "numDeletionVectorsRemoved": "0",
+            "numDeletionVectorsUpdated": "0",
+            "numRemovedBytes": "0",
+            "numRemovedFiles": "0",
+            "numUpdatedRows": "1",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "predicate": "[\"(id#<ID> = 2)\"]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1289",
+            "numOutputRows": "2"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1286",
+            "numOutputRows": "2"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusterByAuto": "true",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_capture.orders",
+      "step": "history"
+    },
+    {
+      "columns": [
+        "id",
+        "name",
+        "amount"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "amount": "10.00",
+          "id": 1,
+          "name": "alpha"
+        },
+        {
+          "amount": "40.00",
+          "id": 2,
+          "name": "beta"
+        },
+        {
+          "amount": "30.00",
+          "id": 3,
+          "name": "gamma"
+        },
+        {
+          "amount": "40.00",
+          "id": 4,
+          "name": "delta"
+        }
+      ],
+      "sql": "SELECT * FROM workspace.delta_world_capture.orders VERSION AS OF 3 ORDER BY id",
+      "step": "version_as_of"
+    },
+    {
+      "error": {
+        "condition": "DELTA_VERSION_NOT_FOUND",
+        "message": "[DELTA_VERSION_NOT_FOUND] Cannot time travel Delta table to version 99. Available versions: [0, 7].",
+        "sqlstate": "22003"
+      },
+      "ok": false,
+      "sql": "SELECT * FROM workspace.delta_world_capture.orders VERSION AS OF 99",
+      "step": "version_out_of_range"
+    },
+    {
+      "error": {
+        "condition": "DELTA_TIMESTAMP_EARLIER_THAN_COMMIT_RETENTION",
+        "message": "[DELTA_TIMESTAMP_EARLIER_THAN_COMMIT_RETENTION] The provided timestamp (<TS>) is before the earliest version available to",
+        "sqlstate": "42816"
+      },
+      "ok": false,
+      "sql": "SELECT * FROM workspace.delta_world_capture.orders TIMESTAMP AS OF '2000-01-01 00:00:00'",
+      "step": "timestamp_before_creation"
+    },
+    {
+      "columns": [
+        "table_size_after_restore",
+        "num_of_files_after_restore",
+        "num_removed_files",
+        "num_restored_files",
+        "removed_files_size",
+        "restored_files_size"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_of_files_after_restore": 3,
+          "num_removed_files": 1,
+          "num_restored_files": 3,
+          "removed_files_size": 1265,
+          "restored_files_size": 4583,
+          "table_size_after_restore": 4583
+        }
+      ],
+      "sql": "RESTORE TABLE workspace.delta_world_capture.orders TO VERSION AS OF 3",
+      "step": "restore"
+    },
+    {
+      "columns": [
+        "id",
+        "name",
+        "amount"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "amount": "10.00",
+          "id": 1,
+          "name": "alpha"
+        },
+        {
+          "amount": "40.00",
+          "id": 2,
+          "name": "beta"
+        },
+        {
+          "amount": "30.00",
+          "id": 3,
+          "name": "gamma"
+        },
+        {
+          "amount": "40.00",
+          "id": 4,
+          "name": "delta"
+        }
+      ],
+      "sql": "SELECT * FROM workspace.delta_world_capture.orders ORDER BY id",
+      "step": "after_restore"
+    },
+    {
+      "columns": [
+        "num_affected_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 0
+        }
+      ],
+      "sql": "DELETE FROM workspace.delta_world_capture.orders WHERE id = 999",
+      "step": "delete_no_match"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "DELETE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "numAddedBytes": "0",
+            "numAddedChangeFiles": "0",
+            "numAddedFiles": "0",
+            "numCopiedRows": "0",
+            "numDeletedRows": "0",
+            "numDeletionVectorsAdded": "0",
+            "numDeletionVectorsRemoved": "0",
+            "numDeletionVectorsUpdated": "0",
+            "numRemovedBytes": "0",
+            "numRemovedFiles": "0",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "predicate": "[\"(id#<ID> = 999)\"]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 8,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 9
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "Serializable",
+          "job": null,
+          "notebook": null,
+          "operation": "RESTORE",
+          "operationMetrics": {
+            "numDeletionVectorsAdded": "1",
+            "numDeletionVectorsRemoved": "0",
+            "numOfFilesAfterRestore": "3",
+            "numRemovedFiles": "1",
+            "numRestoredFiles": "3",
+            "removedFilesSize": "1265",
+            "restoredFilesSize": "4583",
+            "tableSizeAfterRestore": "4583"
+          },
+          "operationParameters": {
+            "timestamp": null,
+            "version": "3"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 7,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 8
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numDeletionVectorsRemoved": "0",
+            "numFiles": "1",
+            "numOutputBytes": "1265",
+            "numOutputRows": "1",
+            "numRemovedBytes": "2048",
+            "numRemovedFiles": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Overwrite",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 6,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 7
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "2048",
+            "minFileSize": "2048",
+            "numAddedBytes": "2048",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "1",
+            "numRemovedBytes": "2130",
+            "numRemovedFiles": "1",
+            "p25FileSize": "2048",
+            "p50FileSize": "2048",
+            "p75FileSize": "2048"
+          },
+          "operationParameters": {
+            "auto": "true",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 5,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 6
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "DELETE",
+          "operationMetrics": {
+            "conflictDetectionTimeMs": "<MS>",
+            "executionTimeMs": "<MS>",
+            "numAddedBytes": "0",
+            "numAddedChangeFiles": "0",
+            "numAddedFiles": "0",
+            "numCopiedRows": "0",
+            "numDeletedRows": "3",
+            "numDeletionVectorsAdded": "0",
+            "numDeletionVectorsRemoved": "0",
+            "numDeletionVectorsUpdated": "0",
+            "numRemovedBytes": "3297",
+            "numRemovedFiles": "2",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "predicate": "[\"(amount#<ID> > 15.00)\"]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 5
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "SnapshotIsolation",
+          "job": null,
+          "notebook": null,
+          "operation": "OPTIMIZE",
+          "operationMetrics": {
+            "maxFileSize": "2130",
+            "minFileSize": "2130",
+            "numAddedBytes": "2130",
+            "numAddedFiles": "1",
+            "numDeletionVectorsRemoved": "1",
+            "numRemovedBytes": "4583",
+            "numRemovedFiles": "3",
+            "p25FileSize": "2130",
+            "p50FileSize": "2130",
+            "p75FileSize": "2130"
+          },
+          "operationParameters": {
+            "auto": "true",
+            "batchId": "<ID>",
+            "clusterBy": "[]",
+            "predicate": "[]",
+            "zOrderBy": "[]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": false,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "UPDATE",
+          "operationMetrics": {
+            "executionTimeMs": "<MS>",
+            "numAddedBytes": "2008",
+            "numAddedChangeFiles": "0",
+            "numAddedFiles": "1",
+            "numCopiedRows": "0",
+            "numDeletionVectorsAdded": "1",
+            "numDeletionVectorsRemoved": "0",
+            "numDeletionVectorsUpdated": "0",
+            "numRemovedBytes": "0",
+            "numRemovedFiles": "0",
+            "numUpdatedRows": "1",
+            "rewriteTimeMs": "<MS>",
+            "scanTimeMs": "<MS>"
+          },
+          "operationParameters": {
+            "predicate": "[\"(id#<ID> = 2)\"]"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1289",
+            "numOutputRows": "2"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1286",
+            "numOutputRows": "2"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusterByAuto": "true",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_capture.orders",
+      "step": "history_final"
+    }
+  ]
+}

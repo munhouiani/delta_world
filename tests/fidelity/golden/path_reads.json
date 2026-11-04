@@ -1,0 +1,56 @@
+{
+  "backend": "databricks",
+  "scenario": "path_reads",
+  "steps": [
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe_abs SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "print(spark.read.parquet('/tmp/delta_world_probe_abs').count())",
+      "step": "read_df_absolute"
+    },
+    {
+      "error": {
+        "condition": "CLOUD_INVALID_PATH",
+        "message": "Path must be absolute: delta_world_probe/relative",
+        "sqlstate": "42K05"
+      },
+      "ok": false,
+      "python": "print(spark.read.parquet('delta_world_probe/relative').count())",
+      "step": "read_df_relative"
+    },
+    {
+      "error": {
+        "condition": "LOCAL_FILESYSTEM_ACCESS_DENIED",
+        "message": "(com.databricks.backend.daemon.driver.LocalFilesystemAccessDeniedException) Cannot access non /Workspace local filesystem path: <PATH>",
+        "sqlstate": "42501"
+      },
+      "ok": false,
+      "python": "print(spark.read.text('file:/tmp/delta_world_probe_file').count())",
+      "step": "read_df_file_scheme"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe_abs SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "print(spark.read.format('parquet').option('path', '/tmp/delta_world_probe_abs').load().count())",
+      "step": "read_df_load_option"
+    },
+    {
+      "error": {
+        "condition": "INVALID_PARAMETER_VALUE",
+        "message": "[RequestId=<ID> ErrorClass=INVALID_PARAMETER_VALUE.INVALID_PARAMETER_VALUE] Missing cloud file system scheme",
+        "sqlstate": "22023"
+      },
+      "ok": false,
+      "sql": "CREATE TABLE workspace.delta_world_capture.opt (id INT) USING parquet OPTIONS (path '/tmp/delta_world_probe_opt')",
+      "step": "create_table_options_path"
+    }
+  ]
+}

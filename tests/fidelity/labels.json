@@ -1,0 +1,382 @@
+[
+ {
+  "pattern": "*:row[*].userId",
+  "label": "template",
+  "note": "the acting user; templated to <USER>, absent locally"
+ },
+ {
+  "pattern": "*:row[*].userName",
+  "label": "template",
+  "note": "the acting user; templated to <USER>, absent locally"
+ },
+ {
+  "pattern": "*:row[*].clusterId",
+  "label": "template",
+  "note": "serverless compute id; templated to <ID>, absent locally"
+ },
+ {
+  "pattern": "*:row[*].engineInfo",
+  "label": "template",
+  "note": "runtime build string (Databricks-Runtime vs Apache-Spark/Delta-Lake); rendered as derivable boilerplate"
+ },
+ {
+  "pattern": "environment/spark_version:row[*].version()",
+  "label": "template",
+  "note": "Spark build hash"
+ },
+ {
+  "pattern": "*:row[*].properties.io.unitycatalog.tableId",
+  "label": "template",
+  "note": "Unity Catalog table id; templated to <ID>"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.batchId",
+  "label": "template",
+  "note": "OPTIMIZE batch id; templated to <ID>"
+ },
+ {
+  "pattern": "*:row[*].*TimeMs",
+  "label": "template",
+  "note": "durations; templated to <MS>, and some only Databricks reports"
+ },
+ {
+  "pattern": "*:row[*].*.*TimeMs",
+  "label": "template",
+  "note": "durations; templated to <MS>, and some only Databricks reports"
+ },
+ {
+  "pattern": "*history*:columns",
+  "label": "template",
+  "note": "Databricks adds queryHistoryStatementId (a statement id, templated to <ID>)"
+ },
+ {
+  "pattern": "maintenance/history:columns",
+  "label": "template",
+  "note": "Databricks adds queryHistoryStatementId (a statement id, templated to <ID>)"
+ },
+ {
+  "pattern": "c_schema/widen_type:error.message",
+  "label": "template",
+  "note": "the message ends with a period on Databricks"
+ },
+ {
+  "pattern": "*:row[*].isolationLevel",
+  "label": "gap",
+  "note": "Databricks records WriteSerializable for writes, OSS Delta Serializable; the OSS default-property route breaks CREATE TABLE. Rendered as derivable boilerplate"
+ },
+ {
+  "pattern": "*:row[*].isBlindAppend",
+  "label": "gap",
+  "note": "Databricks and OSS disagree on blind appends for some writes"
+ },
+ {
+  "pattern": "*:auto_compaction",
+  "label": "emulate",
+  "note": "auto-compaction commits (OPTIMIZE, auto=true) after some writes; not produced locally yet"
+ },
+ {
+  "pattern": "*history*:row[*].version",
+  "label": "emulate",
+  "note": "versions shifted by auto-compaction and split OPTIMIZE commits"
+ },
+ {
+  "pattern": "*history*:row[*].readVersion",
+  "label": "emulate",
+  "note": "versions shifted by auto-compaction and split OPTIMIZE commits"
+ },
+ {
+  "pattern": "a_time_travel/version_out_of_range:error.message",
+  "label": "emulate",
+  "note": "available version range shifted by auto-compaction commits"
+ },
+ {
+  "pattern": "a_time_travel/history_final:rowcount",
+  "label": "emulate",
+  "note": "a DELETE matching no rows commits on Databricks; OSS Delta commits nothing"
+ },
+ {
+  "pattern": "d_clustering/history:rowcount",
+  "label": "emulate",
+  "note": "OPTIMIZE on a clustered table commits twice on Databricks (clustering, then compaction)"
+ },
+ {
+  "pattern": "d_clustering/history:row[*].operation",
+  "label": "emulate",
+  "note": "OPTIMIZE on a clustered table commits twice on Databricks, shifting later commits"
+ },
+ {
+  "pattern": "d_clustering/history:row[*].operationParameters.*",
+  "label": "emulate",
+  "note": "OPTIMIZE on a clustered table commits twice on Databricks, shifting later commits"
+ },
+ {
+  "pattern": "d_clustering/history:row[*].operationMetrics.*",
+  "label": "emulate",
+  "note": "OPTIMIZE on a clustered table commits twice on Databricks, shifting later commits"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.clusterBy",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.clusterByAuto",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.clusteringOnWriteStatus",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.statsOnLoad",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.zOrderBy",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.auto",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.isFull",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.newClusteringColumns",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.oldClusteringColumns",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.properties",
+  "label": "gap",
+  "note": "commit parameter only Databricks records (automatic liquid clustering, stats on load, its table defaults)"
+ },
+ {
+  "pattern": "*:row[*].operationParameters.predicate",
+  "label": "gap",
+  "note": "predicate formatting differs between Photon and OSS"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numOutputBytes",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numAddedBytes",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numRemovedBytes",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numTargetBytesAdded",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numTargetBytesRemoved",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.removedFilesSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.restoredFilesSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.tableSizeAfterRestore",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.minFileSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.maxFileSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.p25FileSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.p50FileSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.p75FileSize",
+  "label": "gap",
+  "note": "byte counts: Photon writes zstd Parquet format 2.12; the simulator writes OSS Parquet"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numFiles",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numAddedFiles",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numRemovedFiles",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numTargetFilesRemoved",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numDeletionVectorsAdded",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numDeletionVectorsRemoved",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numTargetDeletionVectorsAdded",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numOfFilesAfterRestore",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].operationMetrics.numRestoredFiles",
+  "label": "gap",
+  "note": "file and deletion-vector counts: Databricks writes deletion vectors where OSS Delta 4.4 rewrites files here, even with DVs enabled (to investigate)"
+ },
+ {
+  "pattern": "*:row[*].sizeInBytes",
+  "label": "gap",
+  "note": "byte counts from a different Parquet writer"
+ },
+ {
+  "pattern": "*:row[*].numFiles",
+  "label": "gap",
+  "note": "file counts: deletion vectors vs rewritten files"
+ },
+ {
+  "pattern": "a_time_travel/restore:row[*].*",
+  "label": "gap",
+  "note": "RESTORE metrics: file and byte counts from a different writer and DV use"
+ },
+ {
+  "pattern": "*detail*:columns",
+  "label": "emulate",
+  "note": "Databricks adds statistics and clusterByAuto columns"
+ },
+ {
+  "pattern": "*:row[*].properties.delta.parquet.*",
+  "label": "gap",
+  "note": "Photon Parquet writer properties"
+ },
+ {
+  "pattern": "*:row[*].properties.databricks.delta.expressionStats.selectedColumns",
+  "label": "gap",
+  "note": "Databricks expression statistics for data skipping"
+ },
+ {
+  "pattern": "*:row[*].tableFeatures",
+  "label": "gap",
+  "note": "automatic liquid clustering adds the clustering feature on Databricks"
+ },
+ {
+  "pattern": "a_time_travel/tblproperties:*",
+  "label": "gap",
+  "note": "Unity Catalog's default table properties (clusterByAuto, Parquet writer, row tracking column names)"
+ },
+ {
+  "pattern": "*/describe:rowcount",
+  "label": "emulate",
+  "note": "DESCRIBE TABLE adds a # Clustering Information section on Databricks"
+ },
+ {
+  "pattern": "e_data_quality/describe_extended:*",
+  "label": "emulate",
+  "note": "DESCRIBE TABLE EXTENDED: Databricks adds clustering, Unity Catalog and Owner rows"
+ },
+ {
+  "pattern": "d_clustering/explain_*:row[*].plan",
+  "label": "gap",
+  "note": "Photon physical plans; the DataFilters lines agree"
+ },
+ {
+  "pattern": "d_clustering/optimize*:*",
+  "label": "gap",
+  "note": "OPTIMIZE result: Databricks' implementation reports different metrics, one row per commit"
+ },
+ {
+  "pattern": "environment/current_version:status",
+  "label": "emulate",
+  "note": "current_version() exists only on Databricks"
+ },
+ {
+  "pattern": "restrictions/create_volume:status",
+  "label": "emulate",
+  "note": "Unity Catalog volumes are not emulated locally"
+ },
+ {
+  "pattern": "restrictions/list_volume:status",
+  "label": "emulate",
+  "note": "Unity Catalog volumes are not emulated locally"
+ },
+ {
+  "pattern": "restrictions/write_volume:error.*",
+  "label": "emulate",
+  "note": "Unity Catalog volumes are not emulated locally"
+ },
+ {
+  "pattern": "restrictions/read_volume:error.message",
+  "label": "emulate",
+  "note": "Unity Catalog volumes are not emulated locally"
+ },
+ {
+  "pattern": "restrictions/list_dbfs_root:status",
+  "label": "emulate",
+  "note": "LIST 'dbfs:/' works on Databricks (only /Volumes, /Workspace, /databricks-datasets)"
+ },
+ {
+  "pattern": "restrictions/list_table_storage:error.*",
+  "label": "emulate",
+  "note": "LIST on a managed table's (hidden, empty) location fails with INVALID_PARAMETER_VALUE on Databricks"
+ },
+ {
+  "pattern": "path_writes/save_as_table_with_path:error.*",
+  "label": "gap",
+  "note": "the workspace's answer is a capture artifact: a cell's table name is not mapped to the episode schema there, so it fails SCHEMA_NOT_FOUND before the path is checked; locally the path guard refuses the path option with DBFS_DISABLED"
+ }
+]

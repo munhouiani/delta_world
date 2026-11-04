@@ -1,0 +1,279 @@
+{
+  "backend": "databricks",
+  "scenario": "maintenance",
+  "steps": [
+    {
+      "columns": [],
+      "ok": true,
+      "rows": [],
+      "sql": "CREATE TABLE IF NOT EXISTS workspace.delta_world_maint.maint (id INT, v STRING) USING DELTA",
+      "step": "create"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_maint.maint VALUES (0, 'v0')",
+      "step": "insert_0"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_maint.maint VALUES (1, 'v1')",
+      "step": "insert_1"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_maint.maint VALUES (2, 'v2')",
+      "step": "insert_2"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_maint.maint VALUES (3, 'v3')",
+      "step": "insert_3"
+    },
+    {
+      "columns": [
+        "num_affected_rows",
+        "num_inserted_rows"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "num_affected_rows": 1,
+          "num_inserted_rows": 1
+        }
+      ],
+      "sql": "INSERT INTO workspace.delta_world_maint.maint VALUES (4, 'v4')",
+      "step": "insert_4"
+    },
+    {
+      "columns": [
+        "version",
+        "timestamp",
+        "userId",
+        "userName",
+        "operation",
+        "operationParameters",
+        "job",
+        "notebook",
+        "queryHistoryStatementId",
+        "clusterId",
+        "readVersion",
+        "isolationLevel",
+        "isBlindAppend",
+        "operationMetrics",
+        "userMetadata",
+        "engineInfo"
+      ],
+      "ok": true,
+      "rows": [
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1022",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 4,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 5
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1022",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 3,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 4
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1022",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 2,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 3
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1022",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 1,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 2
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "WRITE",
+          "operationMetrics": {
+            "numFiles": "1",
+            "numOutputBytes": "1022",
+            "numOutputRows": "1"
+          },
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusteringOnWriteStatus": null,
+            "mode": "Append",
+            "partitionBy": "[]",
+            "statsOnLoad": "true"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": 0,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 1
+        },
+        {
+          "clusterId": "<ID>",
+          "engineInfo": "Databricks-Runtime/19.12.x-aarch64-photon-scala2.13",
+          "isBlindAppend": true,
+          "isolationLevel": "WriteSerializable",
+          "job": null,
+          "notebook": null,
+          "operation": "CREATE TABLE",
+          "operationMetrics": {},
+          "operationParameters": {
+            "clusterBy": "[]",
+            "clusterByAuto": "true",
+            "description": null,
+            "isManaged": "true",
+            "partitionBy": "[]",
+            "properties": "{\"delta.parquet.compression.codec\":\"zstd\",\"delta.parquet.format.version.afe.internal\":\"2.12.0\",\"delta.enableDeletionVectors\":\"true\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpointPolicy\":\"v2\",\"io.unitycatalog.tableId\":\"<ID>\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-<ID>\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-<ID>\"}",
+            "statsOnLoad": "false"
+          },
+          "queryHistoryStatementId": "<ID>",
+          "readVersion": null,
+          "timestamp": "<TS>",
+          "userId": "<USER>",
+          "userMetadata": null,
+          "userName": "<USER>",
+          "version": 0
+        }
+      ],
+      "sql": "DESCRIBE HISTORY workspace.delta_world_maint.maint",
+      "step": "history"
+    }
+  ]
+}

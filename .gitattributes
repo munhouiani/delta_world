@@ -1,0 +1,3 @@
+# Generated: keep them out of diffs and GitHub's language statistics.
+graphify-out/graph.json linguist-generated=true -diff
+graphify-out/graph.html linguist-generated=true -diff

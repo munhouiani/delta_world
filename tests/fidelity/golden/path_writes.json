@@ -1,0 +1,106 @@
+{
+  "backend": "databricks",
+  "scenario": "path_writes",
+  "steps": [
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /delta_world_probe/relative SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').parquet('delta_world_probe/relative')",
+      "step": "write_relative"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /delta_world_probe_csv SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').csv('delta_world_probe_csv')",
+      "step": "write_relative_csv"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe_abs/_delta_log SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').parquet('/tmp/delta_world_probe_abs')",
+      "step": "write_absolute"
+    },
+    {
+      "error": {
+        "condition": "LOCAL_FILESYSTEM_ACCESS_DENIED",
+        "message": "(com.databricks.backend.daemon.driver.LocalFilesystemAccessDeniedException) Cannot access non /Workspace local filesystem path: <PATH>",
+        "sqlstate": "42501"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').parquet('file:/tmp/delta_world_probe_file')",
+      "step": "write_file_scheme"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe_delta/_delta_log SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.format('delta').mode('overwrite').save('/tmp/delta_world_probe_delta')",
+      "step": "write_delta_absolute"
+    },
+    {
+      "error": {
+        "condition": "SCHEMA_NOT_FOUND",
+        "message": "[SCHEMA_NOT_FOUND] The schema `workspace.delta_world_capture` cannot be found. Verify the spelling and correctness of the schema and catalog.",
+        "sqlstate": "42704"
+      },
+      "ok": false,
+      "python": "spark.range(3).write.mode('overwrite').option('path', '/tmp/delta_world_probe_ext').saveAsTable('workspace.delta_world_capture.ext')",
+      "step": "save_as_table_with_path"
+    },
+    {
+      "error": {
+        "condition": "INVALID_PARAMETER_VALUE",
+        "message": "[RequestId=<ID> ErrorClass=INVALID_PARAMETER_VALUE.INVALID_PARAMETER_VALUE] Missing cloud file system scheme",
+        "sqlstate": "22023"
+      },
+      "ok": false,
+      "sql": "CREATE TABLE workspace.delta_world_capture.loc (id INT) USING DELTA LOCATION '/tmp/delta_world_probe_loc'",
+      "step": "create_table_location"
+    },
+    {
+      "error": {
+        "condition": "DBFS_DISABLED",
+        "message": "[DBFS_DISABLED] Public DBFS root is disabled. Access is denied on path: /tmp/delta_world_probe_dir/_delta_log SQLSTATE: 56038",
+        "sqlstate": "56038"
+      },
+      "ok": false,
+      "sql": "INSERT OVERWRITE DIRECTORY '/tmp/delta_world_probe_dir' USING parquet SELECT 1 AS x",
+      "step": "insert_overwrite_directory"
+    },
+    {
+      "error": {
+        "condition": "FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY",
+        "message": "[FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY] Failed to create plan for direct query on files: parquet SQLSTATE: 58030",
+        "sqlstate": "58030"
+      },
+      "ok": false,
+      "sql": "SELECT * FROM parquet.`/tmp/delta_world_probe_abs`",
+      "step": "read_absolute"
+    },
+    {
+      "error": {
+        "condition": "FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY",
+        "message": "[FAILED_TO_CREATE_PLAN_FOR_DIRECT_QUERY] Failed to create plan for direct query on files: parquet SQLSTATE: 58030",
+        "sqlstate": "58030"
+      },
+      "ok": false,
+      "sql": "SELECT * FROM parquet.`delta_world_probe/relative`",
+      "step": "read_relative"
+    }
+  ]
+}

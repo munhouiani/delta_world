@@ -1,0 +1,67 @@
+{
+ "text": "id | v\n1 | a\n2 | b\n3 | c",
+ "spans": [
+  [
+   0,
+   7,
+   "env_trivial"
+  ],
+  [
+   7,
+   8,
+   "env_predictable"
+  ],
+  [
+   8,
+   11,
+   "env_trivial"
+  ],
+  [
+   11,
+   12,
+   "env_predictable"
+  ],
+  [
+   12,
+   13,
+   "env_trivial"
+  ],
+  [
+   13,
+   14,
+   "env_predictable"
+  ],
+  [
+   14,
+   17,
+   "env_trivial"
+  ],
+  [
+   17,
+   18,
+   "env_predictable"
+  ],
+  [
+   18,
+   19,
+   "env_trivial"
+  ],
+  [
+   19,
+   20,
+   "env_predictable"
+  ],
+  [
+   20,
+   23,
+   "env_trivial"
+  ],
+  [
+   23,
+   24,
+   "env_predictable"
+  ]
+ ],
+ "obs_type": "query_result",
+ "truncated_tokens": 0
+}

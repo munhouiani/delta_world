@@ -1,0 +1,42 @@
+{
+ "text": "version | timestamp | operationMetrics\n1 | <TS> | {executionTimeMs: <MS>, numOutputRows: 2}",
+ "spans": [
+  [
+   0,
+   43,
+   "env_trivial"
+  ],
+  [
+   43,
+   47,
+   "env_unpredictable"
+  ],
+  [
+   47,
+   68,
+   "env_trivial"
+  ],
+  [
+   68,
+   72,
+   "env_unpredictable"
+  ],
+  [
+   72,
+   89,
+   "env_trivial"
+  ],
+  [
+   89,
+   90,
+   "env_predictable"
+  ],
+  [
+   90,
+   91,
+   "env_trivial"
+  ]
+ ],
+ "obs_type": "history",
+ "truncated_tokens": 0
+}

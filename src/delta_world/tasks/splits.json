@@ -1,0 +1,207 @@
+{
+ "dev": {
+  "families": {
+   "A": {
+    "checksum": "94bceeeb3f11bba821b6a6368528eb66bfb552b1f572cc1442c2cc4b9881cc6f",
+    "count": 40,
+    "generator_version": [
+     "A-v1"
+    ]
+   },
+   "B": {
+    "checksum": "4734bad5d69f7c4cce012cdecc3ab8fb8226fc87a61348dc4eae70179452f844",
+    "count": 40,
+    "generator_version": [
+     "B-v1"
+    ]
+   },
+   "C": {
+    "checksum": "618a1c2c1120de3246252c6cf6625dec0182cf32716ce0c3a5318a7a26a93d9c",
+    "count": 40,
+    "generator_version": [
+     "C-v1"
+    ]
+   },
+   "D": {
+    "checksum": "a2875422a142f0a1a8c991ec8936ef937a0ade504f82f878b31c82ca66380c2e",
+    "count": 40,
+    "generator_version": [
+     "D-v1"
+    ]
+   },
+   "E": {
+    "checksum": "6feb235a43e36c3fadd5fc6d8a95fc979bda0ea1fb0ac4376980bcf811d34624",
+    "count": 40,
+    "generator_version": [
+     "E-v4"
+    ]
+   }
+  },
+  "seed_range": [
+   100000,
+   200000
+  ]
+ },
+ "sft": {
+  "families": {
+   "A": {
+    "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count": 0,
+    "generator_version": []
+   },
+   "B": {
+    "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count": 0,
+    "generator_version": []
+   },
+   "C": {
+    "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count": 0,
+    "generator_version": []
+   },
+   "D": {
+    "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count": 0,
+    "generator_version": []
+   },
+   "E": {
+    "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count": 0,
+    "generator_version": []
+   }
+  },
+  "seed_range": [
+   300000,
+   310000
+  ]
+ },
+ "test-id": {
+  "families": {
+   "A": {
+    "checksum": "bebaa3589685de34f730f83cfc49813747e3698a4285419ffd84584a837f0f73",
+    "count": 40,
+    "generator_version": [
+     "A-v1"
+    ]
+   },
+   "B": {
+    "checksum": "70315894dd248c6c502966a0eb36288c40f33d23be2bb52c21df533fc6fff48f",
+    "count": 40,
+    "generator_version": [
+     "B-v1"
+    ]
+   },
+   "C": {
+    "checksum": "9ecf1fcfa0808b8737f62f4a194040d41ae0f2f7e87151429c1c85d461c27217",
+    "count": 40,
+    "generator_version": [
+     "C-v1"
+    ]
+   },
+   "D": {
+    "checksum": "e86e7cee8f4c2d5a26c6987dde697a88732ee69644237f87a635bb18098e7ac8",
+    "count": 40,
+    "generator_version": [
+     "D-v1"
+    ]
+   },
+   "E": {
+    "checksum": "1f01868a7e7456142f55a57ad137941d3aad4331ce14c671fa5e7fc91c0e736a",
+    "count": 40,
+    "generator_version": [
+     "E-v4"
+    ]
+   }
+  },
+  "seed_range": [
+   200000,
+   300000
+  ]
+ },
+ "test-ood-hard": {
+  "families": {
+   "A": {
+    "checksum": "523adf09048d3ef7c669f56de5055c7572724b0af9b42d2d44a0093aea6aab65",
+    "count": 40,
+    "generator_version": [
+     "A-v1"
+    ]
+   },
+   "B": {
+    "checksum": "a1d441b753d127ee7516712b80a77ab19d5ae7f8e39eebd901a4470f5bead476",
+    "count": 40,
+    "generator_version": [
+     "B-v1"
+    ]
+   },
+   "C": {
+    "checksum": "8cb9d7f4bce58316312367c3b0f970820495d2d95f2e52ee3c05cd374c642242",
+    "count": 40,
+    "generator_version": [
+     "C-v1"
+    ]
+   },
+   "D": {
+    "checksum": "4ed42d9908d6a77d5cab1fcf5fd952b9accc9c9111fc845b4c241ed336ad159f",
+    "count": 40,
+    "generator_version": [
+     "D-v1"
+    ]
+   },
+   "E": {
+    "checksum": "83e18e6613e9304686f1d12895b471d0eb2a4fabd54e5145466731bcbe02a5b7",
+    "count": 40,
+    "generator_version": [
+     "E-v4"
+    ]
+   }
+  },
+  "seed_range": [
+   400000,
+   500000
+  ]
+ },
+ "train": {
+  "families": {
+   "A": {
+    "checksum": "9a891bb9a28027421da1c5150621549c440d5f5cde6d83757e184d1fc19093fe",
+    "count": 400,
+    "generator_version": [
+     "A-v1"
+    ]
+   },
+   "B": {
+    "checksum": "d74242f8efaab2e09911243402717e190f5d784d75e8b07698d68ea3eb5473c4",
+    "count": 400,
+    "generator_version": [
+     "B-v1"
+    ]
+   },
+   "C": {
+    "checksum": "6017670f6b6dbe151df8f18dfd0dfb0919d12ea85ed7a09f35fc555b8fd3bfa0",
+    "count": 400,
+    "generator_version": [
+     "C-v1"
+    ]
+   },
+   "D": {
+    "checksum": "1d48a6f23a3678facdb7d01170d67c6e15c1ab4b7b3a3900f353ecf8eb3b3d92",
+    "count": 400,
+    "generator_version": [
+     "D-v1"
+    ]
+   },
+   "E": {
+    "checksum": "52650bd7e5c7559417ed650f67c2d9fecabf84fa417a77732a2011dc24251ddf",
+    "count": 400,
+    "generator_version": [
+     "E-v4"
+    ]
+   }
+  },
+  "seed_range": [
+   0,
+   100000
+  ]
+ }
+}
